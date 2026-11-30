@@ -1,0 +1,10 @@
+{
+  "name": "vue-eclatee",
+  "version": "1.0.0",
+  "description": "Vue 3D interactive, assemblée ou éclatée, de n'importe quel système (boîtier électronique, montage, architecture logicielle, objet connecté) avec liaisons port à port et vérifications automatiques, dans un seul fichier HTML.",
+  "author": { "name": "loic-lg", "url": "https://github.com/loic-lg" },
+  "homepage": "https://github.com/loic-lg/vue-eclatee",
+  "repository": "https://github.com/loic-lg/vue-eclatee",
+  "license": "MIT",
+  "keywords": ["3d", "vue-eclatee", "architecture", "electronique", "cablage", "three.js"]
+}

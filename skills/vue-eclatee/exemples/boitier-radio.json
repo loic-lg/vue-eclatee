@@ -1,0 +1,640 @@
+{
+  "titre": "Boîtier radio LoRa avec lecteur NFC",
+  "sous_titre": "Nœud autonome sur batterie : carte ESP32-S3 + SX1262, lecteur NFC sous un hublot, ruban de 12 LED derrière un bandeau translucide, antenne 868 MHz.",
+  "domaine": "physique",
+  "unite": "mm",
+  "types_liens": {
+    "spi": { "nom": "SPI lecteur NFC", "couleur": "#2f6fd6", "role": "signal" },
+    "i2c": { "nom": "I2C horloge", "couleur": "#2e9e58", "role": "signal" },
+    "data": { "nom": "Données du ruban", "couleur": "#e0569b", "role": "signal" },
+    "gpio": { "nom": "Buzzer, bouton", "couleur": "#17a6c2", "role": "signal" },
+    "v33": { "nom": "Rail 3,3 V", "couleur": "#f08c1a", "role": "alim", "tension": 3.3 },
+    "v5": { "nom": "Rail 5 V", "couleur": "#d93a32", "role": "alim", "tension": 5 },
+    "bat": { "nom": "Batterie 3,0 à 4,2 V", "couleur": "#8e2346", "role": "alim", "tension": 3.7 },
+    "gnd": { "nom": "Masse", "couleur": "#30343b", "role": "masse" },
+    "rf": { "nom": "Antenne 868 MHz (câble RG178)", "couleur": "#8c939c", "role": "meca" }
+  },
+  "pieces": [
+    {
+      "id": "boitier",
+      "nom": "Corps du boîtier",
+      "categorie": "Enveloppe",
+      "statut": "hypothese",
+      "statut_note": "Dimensions intérieures choisies pour loger les modules, pas mesurées sur un boîtier imprimé : à confirmer sur la première pièce imprimée.",
+      "desc": "Boîtier paramétrique open source mis à 146 × 94 × 56 mm intérieur. Parois et fond de 2 mm. Quatre colonnes de vis M4 occupent les coins sur toute la hauteur (les écrous s'insèrent pendant l'impression) : rien ne doit y être posé. Un bandeau translucide (y 42 à 54 mm) s'obtient par un changement de filament en cours d'impression, pour laisser passer la lumière du ruban de LED.",
+      "fiche": {
+        "Intérieur": "146 × 94 × 56 mm",
+        "Extérieur": "150 × 98 × 58 mm (fond compris)",
+        "Parois": "2 mm",
+        "Colonnes de vis": "M4, 22,5 × 11 mm par coin, toute la hauteur",
+        "Bandeau translucide": "y 42 à 54 mm, changement de filament",
+        "Matière": "PETG"
+      },
+      "pos": [0, 28, 0],
+      "eclate": [0, 0, 0],
+      "couleur": "#5d6448",
+      "contenant": { "type": "coque", "interieur": [146, 56, 94], "paroi": 2, "ouvert": ["haut"] }
+    },
+    {
+      "id": "couvercle",
+      "nom": "Couvercle et hublot",
+      "categorie": "Enveloppe",
+      "statut": "hypothese",
+      "statut_note": "Épaisseur du hublot (2 mm) fixée en attendant une pièce d'essai à épaisseurs étagées : la portée de lecture NFC en dépend. À mesurer.",
+      "desc": "Couvercle de 3 mm, fixé par 4 vis M4 dans les colonnes. Son panneau d'origine (1 mm) est renforcé à 3 mm. Le hublot est creusé dessous : il reste 2 mm de matière, le lecteur NFC s'y loge et s'y colle. 9 trous de Ø 1,8 mm pour la sortie du son du buzzer (non dessinés).",
+      "fiche": {
+        "Épaisseur": "3 mm (1 mm à l'origine)",
+        "Hublot": "64 × 44 mm, 2 mm restants (à mesurer)",
+        "Buzzer": "9 trous Ø 1,8 mm",
+        "Fixation": "4 vis M4, entraxe 136 × 83 mm"
+      },
+      "pos": [0, 56.3, 0],
+      "eclate": [0, 215, 0],
+      "habillage": true,
+      "couleur": "#5d6448",
+      "formes": [
+        { "type": "boite", "taille": [150, 3, 98], "pos": [0, 1.5, 0], "couleur": "#5d6448", "nom": "panneau" },
+        { "type": "boite", "taille": [64, 0.3, 44], "pos": [0, 3.15, 0], "couleur": "#7c8463", "nom": "hublot de lecture (marquage)" },
+        { "type": "cylindre", "rayon": 3.8, "hauteur": 2.4, "axe": "y", "pos": [-68, 4.2, -41.5], "couleur": "#b9bfc7", "nom": "vis M4" },
+        { "type": "cylindre", "rayon": 3.8, "hauteur": 2.4, "axe": "y", "pos": [-68, 4.2, 41.5], "couleur": "#b9bfc7", "nom": "vis M4" },
+        { "type": "cylindre", "rayon": 3.8, "hauteur": 2.4, "axe": "y", "pos": [68, 4.2, -41.5], "couleur": "#b9bfc7", "nom": "vis M4" },
+        { "type": "cylindre", "rayon": 3.8, "hauteur": 2.4, "axe": "y", "pos": [68, 4.2, 41.5], "couleur": "#b9bfc7", "nom": "vis M4" }
+      ]
+    },
+    {
+      "id": "joint",
+      "nom": "Joint TPU",
+      "categorie": "Enveloppe",
+      "statut": "hypothese",
+      "statut_note": "Étanchéité non éprouvée : imprimer d'abord un tronçon d'essai.",
+      "desc": "Joint plat de 0,3 mm imprimé en TPU, à la forme du bord : parois et colonnes. Serré entre le bord du boîtier et le couvercle.",
+      "fiche": { "Matière": "TPU 95A", "Épaisseur": "0,3 mm (une à deux couches)" },
+      "pos": [0, 56, 0],
+      "eclate": [0, 185, 0],
+      "habillage": true,
+      "couleur": "#33363b",
+      "formes": [
+        { "type": "boite", "taille": [150, 0.3, 2], "pos": [0, 0.15, 48], "couleur": "#33363b", "nom": "joint avant" },
+        { "type": "boite", "taille": [150, 0.3, 2], "pos": [0, 0.15, -48], "couleur": "#33363b", "nom": "joint arrière" },
+        { "type": "boite", "taille": [2, 0.3, 94], "pos": [74, 0.15, 0], "couleur": "#33363b", "nom": "joint droit" },
+        { "type": "boite", "taille": [2, 0.3, 94], "pos": [-74, 0.15, 0], "couleur": "#33363b", "nom": "joint gauche" },
+        { "type": "boite", "taille": [22.5, 0.3, 11], "pos": [-61.75, 0.15, 41.5], "couleur": "#33363b", "nom": "joint colonne avant gauche" },
+        { "type": "boite", "taille": [22.5, 0.3, 11], "pos": [61.75, 0.15, 41.5], "couleur": "#33363b", "nom": "joint colonne avant droite" },
+        { "type": "boite", "taille": [22.5, 0.3, 11], "pos": [-61.75, 0.15, -41.5], "couleur": "#33363b", "nom": "joint colonne arrière gauche" },
+        { "type": "boite", "taille": [22.5, 0.3, 11], "pos": [61.75, 0.15, -41.5], "couleur": "#33363b", "nom": "joint colonne arrière droite" }
+      ]
+    },
+    {
+      "id": "carte",
+      "nom": "Carte ESP32-S3 + SX1262",
+      "categorie": "Électronique",
+      "statut": "verifie",
+      "statut_note": "Brochage interne vérifié au banc (radio, écran). Position des broches sur les barrettes et dimensions de la carte : à relever sur la sérigraphie du clone et au pied à coulisse.",
+      "desc": "Clone de la Heltec WiFi LoRa 32 V3, posé sur quatre entretoises de 6 mm. Le SX1262 (GPIO 8 à 14, TCXO 1,8 V) et l'écran OLED (GPIO 17/18, reset 21) sont câblés en interne : ces GPIO sont marqués interdits. La broche 5V n'est alimentée que par l'USB. Pas d'élévateur 5 V sur la carte.",
+      "fiche": {
+        "Microcontrôleur": "ESP32-S3",
+        "Radio": "SX1262, 868 MHz, TCXO 1,8 V",
+        "Brochage de référence": "variante PlatformIO Heltec WiFi LoRa 32 V3",
+        "Dimensions": "50,2 × 25,5 mm (à mesurer)",
+        "Montage": "4 entretoises de 6 mm",
+        "Batterie": "connecteur JST SH 1,25, sous la carte"
+      },
+      "pos": [38, 6, -20],
+      "eclate": [0, 92, -15],
+      "dans": "boitier",
+      "formes": [
+        { "type": "boite", "taille": [50.2, 1.6, 25.5], "pos": [0, 0.8, 0], "couleur": "#1c1e23", "nom": "carte" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 6, "axe": "y", "pos": [-22.6, -3, -10.25], "couleur": "#d6dadf", "nom": "entretoise 6 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 6, "axe": "y", "pos": [-22.6, -3, 10.25], "couleur": "#d6dadf", "nom": "entretoise 6 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 6, "axe": "y", "pos": [22.6, -3, -10.25], "couleur": "#d6dadf", "nom": "entretoise 6 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 6, "axe": "y", "pos": [22.6, -3, 10.25], "couleur": "#d6dadf", "nom": "entretoise 6 mm" },
+        { "type": "boite", "taille": [28, 1.6, 17], "pos": [3, 2.4, 0], "couleur": "#0d0f13", "nom": "écran OLED" },
+        { "type": "boite", "taille": [7.5, 3.2, 9], "pos": [-24, 3.2, 0], "couleur": "#b9bfc7", "nom": "USB-C" },
+        { "type": "boite", "taille": [3.5, 1.5, 3], "pos": [-15, 2.35, 7], "couleur": "#e9e9e9", "nom": "bouton" },
+        { "type": "boite", "taille": [3.5, 1.5, 3], "pos": [-15, 2.35, -7], "couleur": "#e9e9e9", "nom": "bouton" },
+        { "type": "boite", "taille": [6, 3, 4.5], "pos": [-16, -1.5, 8.5], "couleur": "#f1eee6", "nom": "connecteur batterie SH 1,25" },
+        { "type": "cylindre", "rayon": 1, "hauteur": 1.2, "axe": "y", "pos": [21.5, 2.2, -6], "couleur": "#c9a14a", "nom": "connecteur U.FL" },
+        { "type": "boite", "taille": [45.72, 2.5, 2.54], "pos": [0, 2.85, -11.4], "couleur": "#23262b", "nom": "barrette J3" },
+        { "type": "boite", "taille": [43.82, 8.5, 0.64], "pos": [0, 5.85, -11.4], "couleur": "#c9a14a", "nom": "broches J3", "opacite": 0.6 },
+        { "type": "boite", "taille": [45.72, 2.5, 2.54], "pos": [0, 2.85, 11.4], "couleur": "#23262b", "nom": "barrette J2" },
+        { "type": "boite", "taille": [43.82, 8.5, 0.64], "pos": [0, 5.85, 11.4], "couleur": "#c9a14a", "nom": "broches J2", "opacite": 0.6 }
+      ],
+      "ports": [
+        { "id": "J3-1", "nom": "GND", "pos": [-21.59, 10.1, -11.4], "role": "masse" },
+        { "id": "J3-2", "nom": "3V3", "pos": [-19.05, 10.1, -11.4], "role": "alim", "tension": 3.3 },
+        { "id": "J3-3", "nom": "3V3 (2ᵉ broche, même rail)", "pos": [-16.51, 10.1, -11.4], "role": "alim" },
+        { "id": "J3-4", "nom": "GPIO 37", "pos": [-13.97, 10.1, -11.4], "interdit": "GPIO 37 : mesure de la tension batterie, interne à la carte" },
+        { "id": "J3-5", "nom": "GPIO 46", "pos": [-11.43, 10.1, -11.4], "interdit": "GPIO 46 : broche de démarrage (strapping)" },
+        { "id": "J3-6", "nom": "GPIO 45", "pos": [-8.89, 10.1, -11.4], "interdit": "GPIO 45 : broche de démarrage (strapping)" },
+        { "id": "J3-7", "nom": "GPIO 42", "pos": [-6.35, 10.1, -11.4] },
+        { "id": "J3-8", "nom": "GPIO 41", "pos": [-3.81, 10.1, -11.4] },
+        { "id": "J3-9", "nom": "GPIO 40", "pos": [-1.27, 10.1, -11.4] },
+        { "id": "J3-10", "nom": "GPIO 39", "pos": [1.27, 10.1, -11.4] },
+        { "id": "J3-11", "nom": "GPIO 38", "pos": [3.81, 10.1, -11.4] },
+        { "id": "J3-12", "nom": "GPIO 1", "pos": [6.35, 10.1, -11.4], "interdit": "GPIO 1 : mesure de la tension batterie, interne à la carte" },
+        { "id": "J3-13", "nom": "GPIO 2", "pos": [8.89, 10.1, -11.4] },
+        { "id": "J3-14", "nom": "GPIO 3", "pos": [11.43, 10.1, -11.4], "interdit": "GPIO 3 : broche de démarrage (strapping)" },
+        { "id": "J3-15", "nom": "GPIO 4", "pos": [13.97, 10.1, -11.4] },
+        { "id": "J3-16", "nom": "GPIO 5", "pos": [16.51, 10.1, -11.4] },
+        { "id": "J3-17", "nom": "GPIO 6", "pos": [19.05, 10.1, -11.4] },
+        { "id": "J3-18", "nom": "GPIO 7", "pos": [21.59, 10.1, -11.4] },
+        { "id": "J2-1", "nom": "GND", "pos": [-21.59, 10.1, 11.4], "role": "masse" },
+        {
+          "id": "J2-2",
+          "nom": "5V (USB)",
+          "pos": [-19.05, 10.1, 11.4],
+          "role": "alim",
+          "tension": 5,
+          "interdit": "5 V de la carte (VBUS de l'USB-C) : ne jamais le relier au rail 5 V de l'élévateur, les deux sources se battraient"
+        },
+        { "id": "J2-3", "nom": "Ve (3,3 V commuté)", "pos": [-16.51, 10.1, 11.4], "role": "alim", "tension": 3.3 },
+        { "id": "J2-4", "nom": "Ve (3,3 V commuté)", "pos": [-13.97, 10.1, 11.4], "role": "alim", "tension": 3.3 },
+        { "id": "J2-5", "nom": "GPIO 44", "pos": [-11.43, 10.1, 11.4], "interdit": "GPIO 44 : UART0 (console)" },
+        { "id": "J2-6", "nom": "GPIO 43", "pos": [-8.89, 10.1, 11.4], "interdit": "GPIO 43 : UART0 (console)" },
+        { "id": "J2-7", "nom": "RST", "pos": [-6.35, 10.1, 11.4] },
+        { "id": "J2-8", "nom": "GPIO 0", "pos": [-3.81, 10.1, 11.4], "interdit": "GPIO 0 : broche de démarrage (strapping)" },
+        { "id": "J2-9", "nom": "GPIO 36", "pos": [-1.27, 10.1, 11.4], "interdit": "GPIO 36 : alimentation Vext de l'écran" },
+        { "id": "J2-10", "nom": "GPIO 35", "pos": [1.27, 10.1, 11.4], "interdit": "GPIO 35 : LED blanche de la carte" },
+        { "id": "J2-11", "nom": "GPIO 34", "pos": [3.81, 10.1, 11.4] },
+        { "id": "J2-12", "nom": "GPIO 33", "pos": [6.35, 10.1, 11.4] },
+        { "id": "J2-13", "nom": "GPIO 47", "pos": [8.89, 10.1, 11.4] },
+        { "id": "J2-14", "nom": "GPIO 48", "pos": [11.43, 10.1, 11.4] },
+        { "id": "J2-15", "nom": "GPIO 26", "pos": [13.97, 10.1, 11.4] },
+        { "id": "J2-16", "nom": "GPIO 21", "pos": [16.51, 10.1, 11.4], "interdit": "GPIO 21 : écran OLED interne" },
+        { "id": "J2-17", "nom": "GPIO 20", "pos": [19.05, 10.1, 11.4], "interdit": "GPIO 20 : USB natif (flash et console)" },
+        { "id": "J2-18", "nom": "GPIO 19", "pos": [21.59, 10.1, 11.4], "interdit": "GPIO 19 : USB natif (flash et console)" },
+        { "id": "BAT+", "nom": "BAT +", "pos": [-17.2, -1.5, 10.8], "role": "alim", "tension_max": 4.2, "requis": true },
+        { "id": "BAT-", "nom": "BAT −", "pos": [-14.8, -1.5, 10.8], "role": "masse", "requis": true },
+        { "id": "UFL", "nom": "U.FL", "pos": [21.5, 2.8, -6], "requis": true }
+      ]
+    },
+    {
+      "id": "lecteur-nfc",
+      "nom": "Lecteur NFC RC522",
+      "categorie": "Électronique",
+      "statut": "propose",
+      "statut_note": "Affectation des GPIO proposée, pas encore éprouvée. Dimensions du module : valeurs courantes du commerce, à mesurer. Reste à vérifier qu'il lit un badge pendant une émission radio.",
+      "desc": "Collé sous le couvercle, antenne face au hublot. Branché sur le second contrôleur SPI de la carte, jamais sur celui du SX1262 : la scrutation NFC est permanente et la radio doit pouvoir émettre à tout instant. Alimenté en 3,3 V uniquement. IRQ non connecté : le firmware scrute.",
+      "fiche": {
+        "Puce": "MFRC522, 13,56 MHz",
+        "Bus": "SPI n° 2 (HSPI)",
+        "Alimentation": "3,3 V uniquement",
+        "Dimensions": "60 × 40 mm (à mesurer)",
+        "Montage": "collé sous le hublot, carte retournée"
+      },
+      "pos": [0, 55.5, 0],
+      "eclate": [0, 150, 0],
+      "dans": "boitier",
+      "formes": [
+        { "type": "boite", "taille": [60, 1.6, 40], "pos": [0, -0.8, 0], "couleur": "#1e5ead", "nom": "carte lecteur" },
+        { "type": "boite", "taille": [40, 0.2, 30], "pos": [-8, -1.7, 2], "couleur": "#d39a52", "nom": "spirale d'antenne NFC" },
+        { "type": "boite", "taille": [5, 1, 5], "pos": [21, -2.1, 6], "couleur": "#23262b", "nom": "circuit lecteur" },
+        { "type": "boite", "taille": [4.5, 1.8, 2], "pos": [21, -2.5, -3], "couleur": "#b9bfc7", "nom": "quartz" },
+        { "type": "boite", "taille": [20.32, 2.5, 2.54], "pos": [0, -2.85, -17.5], "couleur": "#23262b", "nom": "barrette" },
+        { "type": "boite", "taille": [18.42, 8.5, 0.64], "pos": [0, -5.85, -17.5], "couleur": "#c9a14a", "nom": "broches", "opacite": 0.6 }
+      ],
+      "ports": [
+        { "id": "SDA", "nom": "SDA (SS)", "pos": [-8.89, -10.1, -17.5], "requis": true },
+        { "id": "SCK", "nom": "SCK", "pos": [-6.35, -10.1, -17.5], "requis": true },
+        { "id": "MOSI", "nom": "MOSI", "pos": [-3.81, -10.1, -17.5], "requis": true },
+        { "id": "MISO", "nom": "MISO", "pos": [-1.27, -10.1, -17.5], "requis": true },
+        { "id": "IRQ", "nom": "IRQ (non utilisé)", "pos": [1.27, -10.1, -17.5] },
+        { "id": "GND", "nom": "GND", "pos": [3.81, -10.1, -17.5], "role": "masse", "requis": true },
+        { "id": "RST", "nom": "RST", "pos": [6.35, -10.1, -17.5], "requis": true },
+        { "id": "3.3V", "nom": "3,3 V", "pos": [8.89, -10.1, -17.5], "role": "alim", "tension_max": 3.6, "requis": true }
+      ]
+    },
+    {
+      "id": "horloge",
+      "nom": "Horloge DS3231",
+      "categorie": "Électronique",
+      "statut": "propose",
+      "statut_note": "Dimensions du module : valeurs courantes du commerce, à mesurer. Adresses I2C (0x68 et EEPROM 0x57) à confirmer par un scan.",
+      "desc": "Horodate chaque événement sans réseau. Branchée sur le bus I2C par défaut (GPIO 41/42) : l'écran OLED interne est sur un autre bus (17/18). Alimentée en 3,3 V uniquement : ses résistances de rappel I2C sont tirées vers VCC, donc en 5 V elle enverrait 5 V sur des GPIO qui ne le tolèrent pas.",
+      "fiche": { "Puce": "DS3231", "Bus": "I2C (Wire par défaut)", "Alimentation": "3,3 V, jamais 5 V", "Dimensions": "38 × 22 mm (à mesurer)", "Broches libres": "SQW, 32K" },
+      "pos": [45, 3, 24],
+      "eclate": [20, 75, 15],
+      "dans": "boitier",
+      "formes": [
+        { "type": "boite", "taille": [38, 1.6, 22], "pos": [0, 0.8, 0], "couleur": "#20262e", "nom": "carte" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [-16.5, -1.5, -8.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [-16.5, -1.5, 8.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [16.5, -1.5, -8.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [16.5, -1.5, 8.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "boite", "taille": [10, 2, 7.5], "pos": [-3, 2.6, -3], "couleur": "#23262b", "nom": "horloge DS3231" },
+        { "type": "cylindre", "rayon": 6.25, "hauteur": 2.2, "axe": "y", "pos": [9, 2.7, 2], "couleur": "#b9bfc7", "nom": "support de pile" },
+        { "type": "boite", "taille": [2.54, 2.5, 15.24], "pos": [-17, 2.85, 0], "couleur": "#23262b", "nom": "barrette" },
+        { "type": "boite", "taille": [0.64, 8.5, 13.34], "pos": [-17, 5.85, 0], "couleur": "#c9a14a", "nom": "broches", "opacite": 0.6 }
+      ],
+      "ports": [
+        { "id": "32K", "nom": "32K (libre)", "pos": [-17, 10.1, -6.35] },
+        { "id": "SQW", "nom": "SQW (libre)", "pos": [-17, 10.1, -3.81] },
+        { "id": "SCL", "nom": "SCL", "pos": [-17, 10.1, -1.27], "requis": true },
+        { "id": "SDA", "nom": "SDA", "pos": [-17, 10.1, 1.27], "requis": true },
+        { "id": "VCC", "nom": "VCC", "pos": [-17, 10.1, 3.81], "role": "alim", "tension_max": 3.6, "requis": true },
+        { "id": "GND", "nom": "GND", "pos": [-17, 10.1, 6.35], "role": "masse", "requis": true }
+      ]
+    },
+    {
+      "id": "adaptateur-niveau",
+      "nom": "Adaptateur de niveau 74AHCT125 + 330 Ω",
+      "categorie": "Électronique",
+      "statut": "propose",
+      "statut_note": "Plaquette à souder, pas encore montée. Dimensions : valeurs de la plaquette prévue, à mesurer. Ruban sans scintillement et premier pixel juste à vérifier chaîne complète.",
+      "desc": "Remonte la donnée du ruban de 3,3 V à 5 V : sans lui, un WS2812B alimenté en 5 V (seuil 3,5 V) scintille ou affiche un premier pixel faux. Les trois portes inutilisées sont désactivées (OE au 5 V) et leurs entrées jamais laissées en l'air (au GND). Rail 5 V d'un côté, masse de l'autre, résistance de 330 Ω en série vers l'entrée du ruban.",
+      "fiche": { "Circuit": "74AHCT125 (boîtier DIP-14)", "Alimentation": "5 V (4,5 à 5,5 V)", "Résistance série": "330 Ω", "Dimensions": "34 × 24 mm (à mesurer)" },
+      "pos": [-5, 3, 28],
+      "eclate": [0, 75, 22],
+      "dans": "boitier",
+      "formes": [
+        { "type": "boite", "taille": [34, 1.6, 24], "pos": [0, 0.8, 0], "couleur": "#c29a5b", "nom": "plaquette" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [-14.5, -1.5, -9.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [-14.5, -1.5, 9.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [14.5, -1.5, -9.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [14.5, -1.5, 9.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "boite", "taille": [19, 3.3, 6.4], "pos": [0, 3.25, -1], "couleur": "#23262b", "nom": "74AHCT125" },
+        { "type": "cylindre", "rayon": 1.3, "hauteur": 6.5, "axe": "x", "pos": [6, 3.2, 7], "couleur": "#d9c7a3", "nom": "résistance 330 Ω" },
+        { "type": "boite", "taille": [30, 0.15, 1.2], "pos": [0, 1.68, -10], "couleur": "#d93a32", "nom": "rail 5 V" },
+        { "type": "boite", "taille": [30, 0.15, 1.2], "pos": [0, 1.68, 10.5], "couleur": "#30343b", "nom": "rail masse" }
+      ],
+      "ports": [
+        { "id": "P1", "nom": "1OE (1)", "pos": [-7.62, 2.2, 3.4], "role": "masse" },
+        { "id": "P2", "nom": "1A (2)", "pos": [-5.08, 2.2, 3.4], "requis": true },
+        { "id": "P3", "nom": "1Y (3)", "pos": [-2.54, 2.2, 3.4], "requis": true },
+        { "id": "P4", "nom": "2OE (4)", "pos": [0, 2.2, 3.4], "role": "alim", "tension_max": 5.5 },
+        { "id": "P5", "nom": "2A (5)", "pos": [2.54, 2.2, 3.4], "role": "masse" },
+        { "id": "P7", "nom": "GND (7)", "pos": [7.62, 2.2, 3.4], "role": "masse" },
+        { "id": "P9", "nom": "3A (9)", "pos": [5.08, 2.2, -5.4], "role": "masse" },
+        { "id": "P10", "nom": "3OE (10)", "pos": [2.54, 2.2, -5.4], "role": "alim", "tension_max": 5.5 },
+        { "id": "P12", "nom": "4A (12)", "pos": [-2.54, 2.2, -5.4], "role": "masse" },
+        { "id": "P13", "nom": "4OE (13)", "pos": [-5.08, 2.2, -5.4], "role": "alim", "tension_max": 5.5 },
+        { "id": "P14", "nom": "VCC (14)", "pos": [-7.62, 2.2, -5.4], "role": "alim", "tension_max": 5.5 },
+        { "id": "R1", "nom": "330 Ω (côté 1Y)", "pos": [-0.5, 2, 7], "requis": true },
+        { "id": "R2", "nom": "330 Ω → DIN", "pos": [12.5, 2, 7], "requis": true },
+        { "id": "G1", "nom": "GND (rail, broche 1)", "pos": [-7.62, 1.8, 10.5], "role": "masse" },
+        { "id": "G5", "nom": "GND (rail, broche 5)", "pos": [2.54, 1.8, 10.5], "role": "masse" },
+        { "id": "G7", "nom": "GND (rail, broche 7)", "pos": [7.62, 1.8, 10.5], "role": "masse" },
+        { "id": "G9", "nom": "GND (rail, broche 9)", "pos": [5.08, 1.8, 10.5], "role": "masse" },
+        { "id": "G12", "nom": "GND (rail, broche 12)", "pos": [-2.54, 1.8, 10.5], "role": "masse" },
+        { "id": "V4", "nom": "5 V (rail, broche 4)", "pos": [0, 1.8, -10], "role": "alim", "tension_max": 5.5 },
+        { "id": "V10", "nom": "5 V (rail, broche 10)", "pos": [2.54, 1.8, -10], "role": "alim", "tension_max": 5.5 },
+        { "id": "V13", "nom": "5 V (rail, broche 13)", "pos": [-5.08, 1.8, -10], "role": "alim", "tension_max": 5.5 },
+        { "id": "V14", "nom": "5 V (rail, broche 14)", "pos": [-7.62, 1.8, -10], "role": "alim", "tension_max": 5.5 },
+        { "id": "RAIL5", "nom": "Rail 5 V", "pos": [-15, 1.8, -10], "role": "alim", "tension_max": 5.5, "requis": true },
+        { "id": "RAILG", "nom": "Rail GND", "pos": [-15, 1.8, 10.5], "role": "masse", "requis": true }
+      ]
+    },
+    {
+      "id": "ruban",
+      "nom": "Ruban WS2812B, 12 LED",
+      "categorie": "Électronique",
+      "statut": "propose",
+      "statut_note": "Autonomie calculée, pas mesurée. Longueur de ruban et pas des LED (16,67 mm) : valeurs du commerce, à vérifier sur le ruban reçu.",
+      "desc": "12 LED derrière le bandeau translucide : 8 face à l'avant, sur un support à 11 mm de la paroi (le ruban, 133 mm, ne passe pas entre les colonnes de vis), et 4 contre la face droite, entre les colonnes. Un pli du ruban relie les deux segments dans le coin (non dessiné). Pulsé 1 s toutes les 10 s, le pack tient environ 37 h ; allumé fixe à pleine luminosité, environ 10 h.",
+      "fiche": {
+        "Type": "WS2812B, 12 LED, 5 V",
+        "Pas des LED": "16,67 mm",
+        "Segments": "8 LED (133 mm) + 4 LED (67 mm)",
+        "Largeur": "10 mm",
+        "Condensateur": "1000 µF en travers de l'alimentation"
+      },
+      "pos": [0, 48, 0],
+      "eclate": [0, 112, 32],
+      "dans": "boitier",
+      "formes": [
+        { "type": "boite", "taille": [133.34, 10, 2.2], "pos": [0, 0, 34.1], "couleur": "#fbfbf8", "nom": "segment avant, 8 LED (face à la paroi avant)" },
+        { "type": "boite", "taille": [2.2, 10, 66.67], "pos": [71.6, 0, 0], "couleur": "#fbfbf8", "nom": "segment droit, 4 LED (contre la paroi droite)" }
+      ],
+      "ports": [
+        { "id": "+5V", "nom": "+5 V", "pos": [-63.7, 3.5, 33.5], "role": "alim", "tension_max": 5.3, "requis": true },
+        { "id": "DIN", "nom": "DIN", "pos": [-63.7, 0, 33.5], "requis": true },
+        { "id": "GND", "nom": "GND", "pos": [-63.7, -3.5, 33.5], "role": "masse", "requis": true }
+      ]
+    },
+    {
+      "id": "support-ruban",
+      "nom": "Support du ruban",
+      "categorie": "Électronique",
+      "statut": "propose",
+      "statut_note": "Imprimé à part, pas encore essayé : collage des pattes sur les colonnes à valider.",
+      "desc": "Plaque de 1,6 mm collée par deux pattes sur les colonnes de vis avant. Le ruban avant s'y colle, LED vers la paroi : 11 mm d'air jusqu'au bandeau translucide.",
+      "fiche": { "Plaque": "134 × 14 × 1,6 mm", "Pattes": "14 × 3 × 2,5 mm", "Fixation": "collée sur les colonnes" },
+      "pos": [0, 0, 0],
+      "eclate": [0, 104, 26],
+      "dans": "boitier",
+      "formes": [
+        { "type": "boite", "taille": [134, 14, 1.6], "pos": [0, 49, 32.2], "couleur": "#3f4535", "nom": "plaque" },
+        { "type": "boite", "taille": [14, 2.5, 3], "pos": [-59, 54.75, 34.5], "couleur": "#3f4535", "nom": "patte collée sur une colonne" },
+        { "type": "boite", "taille": [14, 2.5, 3], "pos": [59, 54.75, 34.5], "couleur": "#3f4535", "nom": "patte collée sur une colonne" }
+      ]
+    },
+    {
+      "id": "condensateur",
+      "nom": "Condensateur 1000 µF",
+      "categorie": "Électronique",
+      "statut": "propose",
+      "statut_note": "Tension nominale à choisir : 6,3 V minimum pour un rail de 5 V, 10 V pour de la marge.",
+      "desc": "Absorbe l'appel de courant du ruban à l'allumage. À poser au plus près de l'entrée d'alimentation du ruban, patte + sur le 5 V.",
+      "fiche": { "Capacité": "1000 µF", "Tension": "≥ 6,3 V (à choisir)", "Boîtier": "radial Ø 10 × 16 mm" },
+      "pos": [-43, 0, 40],
+      "eclate": [-25, 75, 28],
+      "dans": "boitier",
+      "formes": [
+        { "type": "cylindre", "rayon": 5, "hauteur": 16, "axe": "y", "pos": [0, 12, 0], "couleur": "#22324f", "nom": "condensateur 1000 µF" },
+        { "type": "cylindre", "rayon": 0.3, "hauteur": 4, "axe": "y", "pos": [-2.5, 2, 0], "couleur": "#b9bfc7", "nom": "patte +" },
+        { "type": "cylindre", "rayon": 0.3, "hauteur": 4, "axe": "y", "pos": [2.5, 2, 0], "couleur": "#b9bfc7", "nom": "patte −" }
+      ],
+      "ports": [
+        { "id": "P", "nom": "+", "pos": [-2.5, 0.4, 0], "role": "alim", "tension_max": 6.3, "requis": true },
+        { "id": "N", "nom": "−", "pos": [2.5, 0.4, 0], "role": "masse", "requis": true }
+      ]
+    },
+    {
+      "id": "buzzer",
+      "nom": "Buzzer SFM-27",
+      "categorie": "Électronique",
+      "statut": "propose",
+      "statut_note": "Courant à mesurer sous 20 mA sur la GPIO, sinon prévoir un transistor NPN. Dimensions du module à mesurer.",
+      "desc": "Vissé sous le couvercle, face aux trous de sortie du son. Version 3 V : une version 5 V serait inaudible sous 3,3 V. Piloté directement par une GPIO tant que le courant reste sous 20 mA.",
+      "fiche": { "Référence": "SFM-27 (version 3 V)", "Pilotage": "GPIO directe", "Courant": "à vérifier < 20 mA" },
+      "pos": [50, 55.5, 5],
+      "eclate": [0, 150, 12],
+      "dans": "boitier",
+      "formes": [
+        { "type": "boite", "taille": [34, 2, 8], "pos": [0, -1, 0], "couleur": "#23262b", "nom": "embase" },
+        { "type": "cylindre", "rayon": 11, "hauteur": 12, "axe": "y", "pos": [0, -6, 0], "couleur": "#23262b", "nom": "capsule" },
+        { "type": "cylindre", "rayon": 0.5, "hauteur": 6, "axe": "z", "pos": [-3, -4, -11.5], "couleur": "#d93a32", "nom": "patte +" },
+        { "type": "cylindre", "rayon": 0.5, "hauteur": 6, "axe": "z", "pos": [3, -4, -11.5], "couleur": "#30343b", "nom": "patte −" }
+      ],
+      "ports": [
+        { "id": "+", "nom": "+", "pos": [-3, -4, -14.5], "requis": true },
+        { "id": "-", "nom": "−", "pos": [3, -4, -14.5], "role": "masse", "requis": true }
+      ]
+    },
+    {
+      "id": "bouton",
+      "nom": "Bouton de mode",
+      "categorie": "Interface",
+      "statut": "decision",
+      "statut_note": "N'existe que si le choix « Bouton de mode » retient un bouton physique. Sinon, supprimer la pièce et son câblage.",
+      "desc": "Bouton étanche IP65 en traversée de la paroi gauche, pour basculer entre deux modes de fonctionnement. Recommandation actuelle : un badge NFC de configuration, qui évite cette traversée de paroi. Câblage à une GPIO en entrée avec résistance de rappel interne.",
+      "fiche": { "Type": "poussoir IP65, Ø 12 mm", "Contact 1": "GPIO 38 (INPUT_PULLUP)", "Contact 2": "GND" },
+      "pos": [-73, 30, -14],
+      "eclate": [-45, 0, 0],
+      "dans": "boitier",
+      "traverse": "Paroi gauche : tige Ø 10 mm, écrou à l'extérieur, poussoir de 4 mm en saillie.",
+      "formes": [
+        { "type": "cylindre", "rayon": 6, "hauteur": 9, "axe": "x", "pos": [4.5, 0, 0], "couleur": "#9aa2ab", "nom": "corps du bouton" },
+        { "type": "cylindre", "rayon": 5, "hauteur": 4, "axe": "x", "pos": [-1, 0, 0], "couleur": "#9aa2ab", "nom": "tige filetée dans la paroi" },
+        { "type": "cylindre", "rayon": 8, "hauteur": 2, "axe": "x", "pos": [1, 0, 0], "couleur": "#b9bfc7", "nom": "rondelle intérieure" },
+        { "type": "cylindre", "rayon": 8, "hauteur": 2, "axe": "x", "pos": [-3, 0, 0], "couleur": "#b9bfc7", "nom": "écrou extérieur" },
+        { "type": "cylindre", "rayon": 5.5, "hauteur": 4, "axe": "x", "pos": [-6, 0, 0], "couleur": "#c8372d", "nom": "poussoir" }
+      ],
+      "ports": [
+        { "id": "C1", "nom": "contact 1", "pos": [9, 2.5, 0] },
+        { "id": "C2", "nom": "contact 2", "pos": [9, -2.5, 0], "role": "masse" }
+      ]
+    },
+    {
+      "id": "batterie",
+      "nom": "Pack 18650 1S2P 5200 mAh",
+      "categorie": "Alimentation",
+      "statut": "propose",
+      "statut_note": "Tension nominale 3,7 V (3,0 à 4,2 V en service). Dimensions de la gaine à mesurer sur le pack reçu.",
+      "desc": "Deux cellules de 2600 mAh en parallèle, protection intégrée, sortie JST PH 2,0. Couché au fond du boîtier, câble côté interrupteur. Tension : 3,0 à 4,2 V.",
+      "fiche": { "Configuration": "1S2P, 2 × 18650", "Capacité": "5200 mAh", "Tension": "3,7 V nominale (3,0 à 4,2 V)", "Connecteur": "JST PH 2,0", "Protection": "intégrée" },
+      "pos": [-25, 0, -16.5],
+      "eclate": [-20, 75, -12],
+      "dans": "boitier",
+      "formes": [
+        { "type": "cylindre", "rayon": 9, "hauteur": 65, "axe": "x", "pos": [0, 9, 9.3], "couleur": "#2b6db3", "nom": "cellule 18650 n° 1" },
+        { "type": "cylindre", "rayon": 9, "hauteur": 65, "axe": "x", "pos": [0, 9, -9.3], "couleur": "#2b6db3", "nom": "cellule 18650 n° 2" },
+        { "type": "boite", "taille": [66, 0.4, 37.5], "pos": [0, 18.1, 0], "couleur": "#24599a", "nom": "gaine du pack" },
+        { "type": "boite", "taille": [4, 1.2, 30], "pos": [-34, 9, 0], "couleur": "#2f7a4a", "nom": "carte de protection" },
+        { "type": "boite", "taille": [5, 4, 6], "pos": [-36, 14, 0], "couleur": "#f1eee6", "nom": "connecteur JST PH 2,0" }
+      ],
+      "ports": [
+        { "id": "+", "nom": "+", "pos": [-38.6, 14, 1.2], "role": "alim", "tension": 3.7, "requis": true },
+        { "id": "-", "nom": "−", "pos": [-38.6, 14, -1.2], "role": "masse", "requis": true }
+      ]
+    },
+    {
+      "id": "interrupteur",
+      "nom": "Interrupteur général",
+      "categorie": "Alimentation",
+      "statut": "decision",
+      "statut_note": "Modèle (bascule IP65, lame souple + MOSFET) à choisir. Rien dans la liste de composants ne coupe l'alimentation d'un boîtier fermé.",
+      "desc": "Dessiné en bascule IP65 dans la paroi gauche, avant la carte. Il coupe le + de la batterie : carte, lecteur et ruban s'éteignent ensemble. Conséquence : la batterie ne se recharge par l'USB-C que boîtier allumé.",
+      "fiche": { "Type": "bascule IP65 (à confirmer)", "Entrée": "batterie +", "Sortie": "adaptateur +, élévateur VIN+" },
+      "pos": [-73, 30, 12],
+      "eclate": [-45, 0, 0],
+      "dans": "boitier",
+      "traverse": "Paroi gauche : bague filetée Ø 6 mm, écrou à l'extérieur, levier de 11 mm.",
+      "formes": [
+        { "type": "boite", "taille": [9, 13, 9], "pos": [4.5, 0, 0], "couleur": "#23262b", "nom": "corps de l'interrupteur" },
+        { "type": "cylindre", "rayon": 3, "hauteur": 4, "axe": "x", "pos": [-1, 0, 0], "couleur": "#b9bfc7", "nom": "bague filetée dans la paroi" },
+        { "type": "cylindre", "rayon": 4, "hauteur": 2, "axe": "x", "pos": [-3, 0, 0], "couleur": "#b9bfc7", "nom": "écrou extérieur" },
+        { "type": "cylindre", "rayon": 1.2, "hauteur": 11, "axe": "x", "pos": [-9, 0, 0], "couleur": "#b9bfc7", "nom": "levier" }
+      ],
+      "ports": [
+        { "id": "IN", "nom": "entrée", "pos": [9, 2.5, 0], "role": "alim", "tension_max": 4.2, "requis": true },
+        { "id": "OUT", "nom": "sortie", "pos": [9, -2.5, 0], "role": "alim", "tension_max": 4.2, "requis": true }
+      ]
+    },
+    {
+      "id": "adaptateur-jst",
+      "nom": "Adaptateur JST PH 2,0 → SH 1,25",
+      "categorie": "Alimentation",
+      "statut": "propose",
+      "statut_note": "Câble souple : sa position est indicative, il tient par ses fils. Vérifier le sens + / − des deux prises avant de brancher.",
+      "desc": "Sans lui, rien ne se branche : les packs sortent en JST PH 2,0 alors que le port batterie de la carte est un SH 1,25. Câble souple, il flotte au-dessus de la batterie.",
+      "fiche": { "Entrée": "JST PH 2,0 (pack)", "Sortie": "JST SH 1,25 (carte)", "Longueur": "≈ 20 mm de fil" },
+      "pos": [-4, 24, 4],
+      "eclate": [0, 100, 12],
+      "dans": "boitier",
+      "formes": [
+        { "type": "boite", "taille": [6, 4, 5], "pos": [-9, 2, 0], "couleur": "#f1eee6", "nom": "prise JST PH 2,0" },
+        { "type": "boite", "taille": [4, 3, 3.4], "pos": [9, 1.5, 0], "couleur": "#f1eee6", "nom": "prise JST SH 1,25" },
+        { "type": "cylindre", "rayon": 0.45, "hauteur": 12, "axe": "x", "pos": [0, 1.8, -0.8], "couleur": "#d93a32", "nom": "fil +" },
+        { "type": "cylindre", "rayon": 0.45, "hauteur": 12, "axe": "x", "pos": [0, 1.8, 0.8], "couleur": "#30343b", "nom": "fil −" }
+      ],
+      "ports": [
+        { "id": "PH+", "nom": "PH +", "pos": [-12, 2, -0.8], "role": "alim", "tension_max": 4.2, "requis": true },
+        { "id": "PH-", "nom": "PH −", "pos": [-12, 2, 0.8], "role": "masse", "requis": true },
+        { "id": "SH+", "nom": "SH +", "pos": [11, 1.5, -0.6], "role": "alim", "tension_max": 4.2, "requis": true },
+        { "id": "SH-", "nom": "SH −", "pos": [11, 1.5, 0.6], "role": "masse", "requis": true }
+      ]
+    },
+    {
+      "id": "elevateur",
+      "nom": "Élévateur 5 V ≥ 1 A",
+      "categorie": "Alimentation",
+      "statut": "decision",
+      "statut_note": "Module à choisir (décision « Source du 5 V du ruban »). Dimensions et plage d'entrée données pour un module courant, à vérifier sur la référence retenue.",
+      "desc": "La broche 5V de la carte n'est alimentée que par l'USB : sur batterie, le ruban et l'adaptateur de niveau n'ont aucune source 5 V. Un élévateur piqué après l'interrupteur la fournit. Si le module a une broche EN, elle peut aller sur un GPIO libre (47) pour couper le rail hors animation. Le 5 V de l'élévateur ne se relie jamais à la broche 5V de la carte.",
+      "fiche": { "Entrée": "3,0 à 4,2 V (batterie)", "Sortie": "5 V, ≥ 1 A", "Rendement": "≈ 85-90 % (10 à 15 % de perte)", "Dimensions": "22 × 17 mm (à mesurer)" },
+      "pos": [-42, 3, 22],
+      "eclate": [-15, 75, 18],
+      "dans": "boitier",
+      "formes": [
+        { "type": "boite", "taille": [22, 1.6, 17], "pos": [0, 0.8, 0], "couleur": "#1f5ead", "nom": "carte" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [-9, -1.5, -6.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [-9, -1.5, 6.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [9, -1.5, -6.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "cylindre", "rayon": 1.5, "hauteur": 3, "axe": "y", "pos": [9, -1.5, 6.5], "couleur": "#d6dadf", "nom": "entretoise 3 mm" },
+        { "type": "boite", "taille": [6, 4, 6], "pos": [-1, 3.6, 0], "couleur": "#2b2e33", "nom": "inductance" },
+        { "type": "boite", "taille": [3, 1, 3], "pos": [5, 2.1, -4], "couleur": "#23262b", "nom": "circuit" },
+        { "type": "cylindre", "rayon": 1.6, "hauteur": 2.2, "axe": "y", "pos": [6, 2.7, 3.5], "couleur": "#3a3f46", "nom": "condensateur" }
+      ],
+      "ports": [
+        { "id": "VIN+", "nom": "VIN+", "pos": [-9.5, 1.8, -5], "role": "alim", "requis": true, "tension_max": 5.5 },
+        { "id": "VIN-", "nom": "VIN−", "pos": [-9.5, 1.8, 5], "role": "masse", "requis": true },
+        { "id": "VOUT+", "nom": "VOUT+", "pos": [9.5, 1.8, -5], "role": "alim", "requis": true, "tension": 5 },
+        { "id": "VOUT-", "nom": "VOUT−", "pos": [9.5, 1.8, 5], "role": "masse", "requis": true }
+      ]
+    },
+    {
+      "id": "antenne",
+      "nom": "Pigtail U.FL → SMA + antenne 868 MHz",
+      "categorie": "Radio",
+      "statut": "propose",
+      "statut_note": "Longueur du pigtail et hauteur de l'antenne : valeurs du commerce, à vérifier. Portée réelle à mesurer sur le terrain.",
+      "desc": "SMA femelle en traversée de la paroi droite, antenne 868 MHz coudée vers le haut. Ne jamais émettre sans antenne branchée : le SX1262 renvoie sa puissance dans son étage de sortie. Le connecteur U.FL supporte peu de branchements : le brancher une fois pour toutes et le bloquer.",
+      "fiche": { "Pigtail": "U.FL → SMA femelle, câble RG178", "Fréquence": "868 MHz", "Antenne": "coudée, ≈ 80 mm", "Traversée": "SMA Ø 6,5 mm percé dans la paroi" },
+      "pos": [73, 36, -26],
+      "eclate": [45, 0, 0],
+      "dans": "boitier",
+      "traverse": "Paroi droite : embase SMA Ø 6,5 mm, écrou de chaque côté, antenne à l'extérieur.",
+      "formes": [
+        { "type": "cylindre", "rayon": 3.2, "hauteur": 15, "axe": "x", "pos": [2.5, 0, 0], "couleur": "#c9a14a", "nom": "embase SMA, traversant la paroi" },
+        { "type": "cylindre", "rayon": 5, "hauteur": 2.2, "axe": "x", "pos": [-1.1, 0, 0], "couleur": "#c9a14a", "nom": "écrou intérieur" },
+        { "type": "cylindre", "rayon": 5, "hauteur": 2.2, "axe": "x", "pos": [3.1, 0, 0], "couleur": "#c9a14a", "nom": "écrou extérieur" },
+        { "type": "cylindre", "rayon": 5.5, "hauteur": 10, "axe": "x", "pos": [14, 0, 0], "couleur": "#2a2d32", "nom": "pied de l'antenne" },
+        { "type": "cylindre", "rayon": 3.7, "hauteur": 80, "axe": "y", "pos": [16, 44, 0], "couleur": "#2a2d32", "nom": "antenne 868 MHz, coudée vers le haut" }
+      ],
+      "ports": [
+        { "id": "SMA", "nom": "SMA", "pos": [-5, 0, 0], "requis": true }
+      ]
+    }
+  ],
+  "liens": [
+    { "type": "spi", "de": "carte:J3-18", "vers": "lecteur-nfc:SDA", "arc": 10, "nom": "SDA (SS)" },
+    { "type": "spi", "de": "carte:J3-16", "vers": "lecteur-nfc:SCK", "arc": 10, "nom": "SCK" },
+    { "type": "spi", "de": "carte:J3-17", "vers": "lecteur-nfc:MOSI", "arc": 10, "nom": "MOSI" },
+    { "type": "spi", "de": "carte:J3-15", "vers": "lecteur-nfc:MISO", "arc": 10, "nom": "MISO" },
+    { "type": "spi", "de": "carte:J3-13", "vers": "lecteur-nfc:RST", "arc": 10, "nom": "RST" },
+    { "type": "v33", "de": "carte:J3-2", "vers": "lecteur-nfc:3.3V", "arc": 10 },
+    { "type": "v33", "de": "carte:J3-3", "vers": "horloge:VCC", "arc": 12 },
+    { "type": "gnd", "de": "carte:J3-1", "vers": "lecteur-nfc:GND", "arc": 10 },
+    { "type": "gnd", "de": "carte:J2-1", "vers": "horloge:GND", "arc": 10 },
+    { "type": "i2c", "de": "carte:J3-8", "vers": "horloge:SDA", "arc": 14, "nom": "SDA" },
+    { "type": "i2c", "de": "carte:J3-7", "vers": "horloge:SCL", "arc": 13, "nom": "SCL" },
+    { "type": "data", "de": "carte:J3-10", "vers": "adaptateur-niveau:P2", "arc": 16, "nom": "données 3,3 V" },
+    { "type": "data", "de": "adaptateur-niveau:P3", "vers": "adaptateur-niveau:R1", "arc": 4 },
+    { "type": "data", "de": "adaptateur-niveau:R2", "vers": "ruban:DIN", "arc": 10, "nom": "données 5 V" },
+    { "type": "gpio", "de": "carte:J3-9", "vers": "buzzer:+", "arc": 12 },
+    { "type": "gnd", "de": "carte:J2-1", "vers": "buzzer:-", "arc": 12 },
+    { "type": "gpio", "de": "carte:J3-11", "vers": "bouton:C1", "arc": 14, "nom": "mode", "statut": "decision" },
+    { "type": "gnd", "de": "carte:J2-1", "vers": "bouton:C2", "arc": 12, "statut": "decision" },
+    { "type": "gnd", "de": "carte:J2-1", "vers": "adaptateur-niveau:RAILG", "arc": 12 },
+    { "type": "bat", "de": "batterie:+", "vers": "interrupteur:IN", "arc": 8, "statut": "decision" },
+    { "type": "bat", "de": "interrupteur:OUT", "vers": "adaptateur-jst:PH+", "arc": 8, "statut": "decision" },
+    { "type": "gnd", "de": "batterie:-", "vers": "adaptateur-jst:PH-", "arc": 8 },
+    { "type": "bat", "de": "adaptateur-jst:SH+", "vers": "carte:BAT+", "arc": 6 },
+    { "type": "gnd", "de": "adaptateur-jst:SH-", "vers": "carte:BAT-", "arc": 6 },
+    { "type": "bat", "de": "interrupteur:OUT", "vers": "elevateur:VIN+", "arc": 10, "statut": "decision" },
+    { "type": "gnd", "de": "batterie:-", "vers": "elevateur:VIN-", "arc": 10, "statut": "decision" },
+    { "type": "v5", "de": "elevateur:VOUT+", "vers": "adaptateur-niveau:RAIL5", "arc": 8, "statut": "decision" },
+    { "type": "v5", "de": "elevateur:VOUT+", "vers": "ruban:+5V", "arc": 10, "statut": "decision" },
+    { "type": "gnd", "de": "elevateur:VOUT-", "vers": "adaptateur-niveau:RAILG", "arc": 7, "statut": "decision" },
+    { "type": "gnd", "de": "ruban:GND", "vers": "adaptateur-niveau:RAILG", "arc": 8 },
+    { "type": "v5", "de": "condensateur:P", "vers": "ruban:+5V", "arc": 6 },
+    { "type": "gnd", "de": "condensateur:N", "vers": "ruban:GND", "arc": 6 },
+    { "type": "gnd", "de": "adaptateur-niveau:P1", "vers": "adaptateur-niveau:G1", "arc": 2.5 },
+    { "type": "gnd", "de": "adaptateur-niveau:P5", "vers": "adaptateur-niveau:G5", "arc": 2.5 },
+    { "type": "gnd", "de": "adaptateur-niveau:P7", "vers": "adaptateur-niveau:G7", "arc": 2.5 },
+    { "type": "gnd", "de": "adaptateur-niveau:P9", "vers": "adaptateur-niveau:G9", "arc": 2.5 },
+    { "type": "gnd", "de": "adaptateur-niveau:P12", "vers": "adaptateur-niveau:G12", "arc": 2.5 },
+    { "type": "v5", "de": "adaptateur-niveau:P4", "vers": "adaptateur-niveau:V4", "arc": 2.5 },
+    { "type": "v5", "de": "adaptateur-niveau:P10", "vers": "adaptateur-niveau:V10", "arc": 2.5 },
+    { "type": "v5", "de": "adaptateur-niveau:P13", "vers": "adaptateur-niveau:V13", "arc": 2.5 },
+    { "type": "v5", "de": "adaptateur-niveau:P14", "vers": "adaptateur-niveau:V14", "arc": 2.5 },
+    { "type": "rf", "de": "carte:UFL", "vers": "antenne:SMA", "arc": 10, "nom": "pigtail RG178" }
+  ],
+  "liaisons_internes": [
+    ["carte:J3-1", "carte:J2-1"],
+    ["carte:J2-1", "carte:BAT-"],
+    ["carte:J3-2", "carte:J3-3"],
+    ["elevateur:VIN-", "elevateur:VOUT-"],
+    ["adaptateur-niveau:RAILG", "adaptateur-niveau:G1"],
+    ["adaptateur-niveau:RAILG", "adaptateur-niveau:G5"],
+    ["adaptateur-niveau:RAILG", "adaptateur-niveau:G7"],
+    ["adaptateur-niveau:RAILG", "adaptateur-niveau:G9"],
+    ["adaptateur-niveau:RAILG", "adaptateur-niveau:G12"],
+    ["adaptateur-niveau:RAIL5", "adaptateur-niveau:V4"],
+    ["adaptateur-niveau:RAIL5", "adaptateur-niveau:V10"],
+    ["adaptateur-niveau:RAIL5", "adaptateur-niveau:V13"],
+    ["adaptateur-niveau:RAIL5", "adaptateur-niveau:V14"],
+    ["adaptateur-jst:PH+", "adaptateur-jst:SH+"],
+    ["adaptateur-jst:PH-", "adaptateur-jst:SH-"],
+    ["interrupteur:IN", "interrupteur:OUT"],
+    ["adaptateur-niveau:R1", "adaptateur-niveau:R2"]
+  ],
+  "decisions": [
+    {
+      "id": "bouton-mode",
+      "titre": "Bouton de mode : modèle à choisir (ou pas de bouton)",
+      "pieces": ["bouton"],
+      "recommandation": "Pas de bouton : basculer de mode avec un badge NFC de configuration, lu par le lecteur déjà présent. On évite une traversée de paroi étanche, un câblage et une pièce qui casse. Un bouton IP65 reste la solution si l'on veut changer de mode sans badge sur le terrain."
+    },
+    {
+      "id": "source-5v",
+      "titre": "Source du 5 V du ruban sur batterie",
+      "pieces": ["elevateur", "ruban", "adaptateur-niveau"],
+      "recommandation": "Élévateur 5 V (option dessinée) pour le boîtier final : les couleurs restent stables jusqu'à la coupure de la protection et la chaîne adaptateur de niveau + 330 Ω + 1000 µF est conservée. Coût : une pièce de plus et 10 à 15 % de perte de conversion, absorbables avec des LED pulsées. Alimenter le ruban directement sur la batterie reste acceptable sur breadboard, mais les couleurs dérivent sous 3,5 V."
+    },
+    {
+      "id": "coupure-alim",
+      "titre": "Mise hors tension d'un boîtier fermé : modèle d'interrupteur",
+      "pieces": ["interrupteur"],
+      "recommandation": "Bascule IP65 dans la paroi, à trancher avec le choix du bouton de mode : si un bouton étanche est déjà retenu, la traversée existe. Un contact à lame souple et aimant évite toute traversée mais ne supporte pas le courant du ruban sans MOSFET derrière. Débrancher le connecteur n'est possible que si la batterie est derrière une trappe."
+    }
+  ],
+  "verifications_declarees": [
+    {
+      "categorie": "Mécanique",
+      "niveau": "ok",
+      "titre": "Antenne NFC sous le hublot",
+      "detail": "La spirale d'antenne (x −28 à 12 mm, z −13 à 17 mm) tient dans le hublot de 64 × 44 mm avec 4 mm de marge au plus juste. Elle est décentrée de 8 mm vers −x : acceptable, à recentrer si la portée de lecture est faible. L'épaisseur restante du hublot (2 mm, hypothèse) reste à mesurer par la pièce d'essai.",
+      "pieces": ["lecteur-nfc", "couvercle"],
+      "source": "calcul sur les positions du modèle"
+    },
+    {
+      "categorie": "Mécanique",
+      "niveau": "ok",
+      "titre": "Place pour les connecteurs Dupont sous le couvercle",
+      "detail": "Un connecteur Dupont enfiché ajoute 12 mm au-dessus des broches. Barrettes de la carte : il monte à 28 mm, la pièce la plus basse au-dessus est à 51 mm (pattes du buzzer) et le couvercle à 56 mm. Barrette de l'horloge : il monte à 25 mm, la plaque du support de ruban est à 42 mm au-dessus, soit 17 mm libres pour courber les fils. Barrette du lecteur NFC (broches vers le bas) : il descend de 45 à 33 mm et rien n'occupe la colonne en dessous. Aucun recouvrement avec une autre pièce.",
+      "pieces": ["carte", "lecteur-nfc", "horloge", "couvercle"],
+      "source": "calcul sur les positions du modèle (connecteur de 12 mm)"
+    }
+  ],
+  "regles": {
+    "tolerance": 0.2,
+    "zones_interdites": [
+      { "nom": "Colonne de vis avant gauche", "min": [-73, 0, 36], "max": [-50.5, 56, 47] },
+      { "nom": "Colonne de vis avant droite", "min": [50.5, 0, 36], "max": [73, 56, 47] },
+      { "nom": "Colonne de vis arrière gauche", "min": [-73, 0, -47], "max": [-50.5, 56, -36] },
+      { "nom": "Colonne de vis arrière droite", "min": [50.5, 0, -47], "max": [73, 56, -36] }
+    ],
+    "ignorer_collisions": [
+      ["ruban", "support-ruban"]
+    ]
+  },
+  "sources": [
+    "Brochage Heltec WiFi LoRa 32 V3 (variante PlatformIO) et banc de test de la liaison radio",
+    "Fiches techniques des modules (RC522, DS3231, 74AHCT125, WS2812B, SFM-27)",
+    "Boîtier paramétrique open source (V2), mis à 146 × 94 × 56 mm intérieur",
+    "Affectation des GPIO proposée dans le schéma de branchement du projet : à valider sur la carte avant de souder",
+    "Dimensions des modules : valeurs courantes du commerce, à mesurer au pied à coulisse"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "skill_name": "vue-eclatee",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "j'ai une station météo à monter : un ESP32 DevKit V1, un BME280 en I2C, un écran e-paper 2,9 pouces en SPI, une 18650 avec un module de charge TP4056 et un petit panneau solaire 6 V, le tout dans un boîtier que je veux imprimer, genre 120 x 80 x 50 mm intérieur. tu peux me faire une vue éclatée 3D pour voir si tout rentre et si mon câblage tient la route ? je n'ai pas encore de schéma, propose le câblage. range ça dans vue-3d/",
+      "expected_output": "Un fichier HTML autonome dans vue-3d/ avec le boîtier, les pièces aux dimensions courantes marquées en hypothèse, le câblage proposé broche à broche, une vue éclatée, et un bilan de vérifications électriques et mécaniques ; le message final signale les vrais problèmes (ex. sortie 6 V du panneau, niveau de la batterie vers le 3V3, place de la 18650) et les hypothèses.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "fais-moi une vue 3D de l'archi de mon bot discord : un bot en Node (discord.js) qui appelle une API FastAPI, l'API pousse des tâches dans Redis pour un worker Celery qui appelle l'API OpenAI, tout est stocké dans un Postgres, le tout tourne sur un seul VPS derrière Caddy, plus un petit dashboard Next.js pour les admins. je veux voir les points faibles. mets le résultat dans vue-3d/",
+      "expected_output": "Un fichier HTML autonome dans vue-3d/ montrant couches et zones (Internet, VPS, tiers), les flux fléchés, et des constats d'architecture : VPS unique / Redis et Postgres non répliqués comme points de défaillance unique, frontière de confiance vers OpenAI et Discord, authentification du dashboard inconnue.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "pour ma serre connectée : 4 capteurs ESP32 (température et humidité du sol) qui envoient en LoRa à une passerelle Raspberry Pi, la passerelle publie en MQTT sur un Mosquitto, Node-RED derrière qui écrit dans InfluxDB, Grafana pour les courbes, tout tourne sur le Pi, et j'y accède de l'extérieur avec Tailscale. montre-moi l'ensemble en 3D avec les flux, dans vue-3d/",
+      "expected_output": "Un fichier HTML autonome dans vue-3d/ en vue système : capteurs, passerelle, services sur le Pi, accès distant ; zones (serre, Pi, Internet/Tailscale), liaisons LoRa/MQTT/HTTP, constats (le Pi est un point de défaillance unique, MQTT sans authentification à confirmer, sauvegarde d'InfluxDB).",
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,477 @@
+{
+  "titre": "Architecture d'une boutique en ligne",
+  "sous_titre": "Site web et application mobile, services métier, base de données et paiement externe, répartis sur trois zones de confiance.",
+  "domaine": "logiciel",
+  "unite": "u",
+  "types_liens": {
+    "https": { "nom": "HTTPS", "couleur": "#2563eb", "role": "flux" },
+    "grpc": { "nom": "gRPC", "couleur": "#7c3aed", "role": "flux" },
+    "sql": { "nom": "SQL", "couleur": "#15803d", "role": "flux" },
+    "amqp": { "nom": "AMQP (file de messages)", "couleur": "#d97706", "role": "flux" },
+    "redis": { "nom": "Redis", "couleur": "#dc2626", "role": "flux" },
+    "s3": { "nom": "Stockage objet (S3)", "couleur": "#0e7490", "role": "flux" },
+    "webhook": { "nom": "Webhook entrant", "couleur": "#db2777", "role": "flux", "style": "tirets" }
+  },
+  "couches": [
+    { "id": "clients", "nom": "Clients" },
+    { "id": "entree", "nom": "Entrée" },
+    { "id": "services", "nom": "Services" },
+    { "id": "donnees", "nom": "Données" }
+  ],
+  "pieces": [
+    {
+      "id": "zone-internet",
+      "nom": "Internet (clients et réseau de périphérie)",
+      "categorie": "Zones",
+      "statut": "verifie",
+      "desc": "Côté public : appareils des clients et CDN. Le CDN est un service du fournisseur sur le chemin des clients : il ne protège que par ses filtres, et la confiance ne commence qu'à son origine, dans la zone d'exposition.",
+      "contenant": { "type": "zone", "confiance": 0 }
+    },
+    {
+      "id": "zone-prestataires",
+      "nom": "Prestataires externes",
+      "categorie": "Zones",
+      "statut": "verifie",
+      "desc": "Services tiers hors de notre compte cloud : on les appelle, et l'un d'eux nous rappelle par webhook. Ni leur réseau ni leur code ne sont à nous.",
+      "contenant": { "type": "zone", "confiance": 0 }
+    },
+    {
+      "id": "zone-cloud",
+      "nom": "Compte cloud de la boutique",
+      "categorie": "Zones",
+      "statut": "verifie",
+      "desc": "Périmètre du compte chez le fournisseur cloud, sans niveau de confiance propre : la confiance se lit sur les deux réseaux qu'il contient.",
+      "contenant": { "type": "zone" }
+    },
+    {
+      "id": "zone-dmz",
+      "nom": "Zone d'exposition (DMZ)",
+      "categorie": "Zones",
+      "statut": "verifie",
+      "desc": "Réseau exposé à Internet derrière le CDN : seul ce que l'on veut publier y vit. Aucun secret métier, aucune donnée client durable.",
+      "contenant": { "type": "zone", "confiance": 1 },
+      "dans": "zone-cloud"
+    },
+    {
+      "id": "zone-prive",
+      "nom": "Réseau privé",
+      "categorie": "Zones",
+      "statut": "verifie",
+      "desc": "Cœur de la boutique : services, base, cache, file de messages. Aucune adresse publique ; on n'y entre que par la passerelle.",
+      "contenant": { "type": "zone", "confiance": 3 },
+      "dans": "zone-cloud"
+    },
+    {
+      "id": "navigateur",
+      "nom": "Navigateur web",
+      "categorie": "Clients",
+      "statut": "verifie",
+      "desc": "Parcours d'achat sur le site : catalogue, panier, paiement. Reçoit des pages rendues côté serveur puis hydratées.",
+      "fiche": { "Technologie": "navigateurs récents (Chrome, Safari, Firefox)", "Trafic": "≈ 65 % des sessions" },
+      "forme": "client",
+      "couche": "clients",
+      "dans": "zone-internet"
+    },
+    {
+      "id": "appli-mobile",
+      "nom": "Application mobile",
+      "categorie": "Clients",
+      "statut": "verifie",
+      "desc": "Application iOS et Android : consulte le catalogue, gère le panier, suit les commandes. Appelle directement l'API par la passerelle, avec un jeton OAuth 2.",
+      "fiche": { "Technologie": "React Native 0.74", "Distribution": "App Store, Google Play", "Trafic": "≈ 35 % des sessions" },
+      "forme": "client",
+      "couche": "clients",
+      "dans": "zone-internet"
+    },
+    {
+      "id": "cdn",
+      "nom": "CDN",
+      "categorie": "Entrée",
+      "statut": "verifie",
+      "desc": "Sert les fichiers statiques et les images produits depuis ses caches, termine le TLS et filtre les attaques courantes (pare-feu applicatif). Les pages dynamiques sont relayées vers le front.",
+      "fiche": {
+        "Technologie": "CDN managé du fournisseur cloud",
+        "Hébergement": "réseau de périphérie, 40+ sites",
+        "Protection": "pare-feu applicatif, limitation de débit par IP"
+      },
+      "forme": "passerelle",
+      "couche": "entree",
+      "dans": "zone-internet"
+    },
+    {
+      "id": "passerelle",
+      "nom": "Répartiteur de charge + passerelle API",
+      "categorie": "Entrée",
+      "statut": "verifie",
+      "desc": "Point d'entrée unique de l'API : répartit la charge, vérifie les jetons OAuth 2, applique les quotas et traduit REST en gRPC vers les services.",
+      "fiche": {
+        "Technologie": "Kong Gateway 3.7 derrière un répartiteur de charge managé",
+        "Hébergement": "Kubernetes managé, namespace boutique",
+        "Déploiement": "rolling update, sans interruption"
+      },
+      "forme": "passerelle",
+      "couche": "entree",
+      "dans": "zone-dmz",
+      "repliques": 2
+    },
+    {
+      "id": "recepteur-webhooks",
+      "nom": "Récepteur de webhooks",
+      "categorie": "Entrée",
+      "statut": "propose",
+      "statut_note": "Mis en production le mois dernier ; la vérification de la signature des notifications n'y est pas encore faite.",
+      "desc": "Petit service exposé qui n'a qu'un rôle : accepter les notifications du prestataire de paiement et les déposer telles quelles dans la file, sans les interpréter ni rien appeler d'autre. Le service paiement les relit et les traite à son rythme, ce qui évite qu'une panne interne fasse perdre un événement.",
+      "fiche": {
+        "Technologie": "Go 1.22",
+        "Hébergement": "Kubernetes managé, namespace boutique",
+        "Adresse": "sous-domaine dédié, certificat propre",
+        "Traitement": "dépôt du corps brut et des en-têtes, réponse 200 immédiate"
+      },
+      "forme": "service",
+      "couche": "entree",
+      "dans": "zone-dmz",
+      "repliques": 2
+    },
+    {
+      "id": "front",
+      "nom": "Front web (rendu serveur)",
+      "categorie": "Entrée",
+      "statut": "propose",
+      "statut_note": "Migration depuis l'ancien front monolithique en cours : le basculement du trafic est prévu en trois paliers.",
+      "desc": "Rend les pages du site côté serveur (SEO, premier affichage rapide) et appelle l'API pour les données. Ne garde aucune donnée : l'état de session est dans un cookie signé.",
+      "fiche": { "Technologie": "Next.js 14, Node.js 20", "Hébergement": "Kubernetes managé, namespace boutique", "Sessions": "cookie signé, sans état serveur" },
+      "forme": "service",
+      "couche": "entree",
+      "dans": "zone-dmz",
+      "repliques": 3
+    },
+    {
+      "id": "catalogue",
+      "nom": "Service catalogue",
+      "categorie": "Services",
+      "statut": "verifie",
+      "desc": "Produits, catégories, prix, stocks. Lit beaucoup, écrit peu. Garde en cache les fiches produits les plus consultées et publie les images sur le stockage objet.",
+      "fiche": {
+        "Technologie": "Kotlin, Spring Boot 3.3",
+        "Hébergement": "Kubernetes managé, namespace boutique",
+        "Base": "schéma « catalogue » de la base partagée",
+        "Cache": "fiches produits, TTL 10 min"
+      },
+      "forme": "service",
+      "couche": "services",
+      "dans": "zone-prive",
+      "repliques": 3
+    },
+    {
+      "id": "panier",
+      "nom": "Service panier",
+      "categorie": "Services",
+      "statut": "verifie",
+      "desc": "Contenu du panier de chaque client, anonyme ou connecté, conservé 30 jours. Consulte le catalogue pour les prix et la disponibilité à chaque modification.",
+      "fiche": {
+        "Technologie": "Go 1.22",
+        "Hébergement": "Kubernetes managé, namespace boutique",
+        "Stockage": "Redis uniquement, sans copie durable",
+        "Expiration": "30 jours sans activité"
+      },
+      "forme": "service",
+      "couche": "services",
+      "dans": "zone-prive",
+      "repliques": 2
+    },
+    {
+      "id": "commande",
+      "nom": "Service commande",
+      "categorie": "Services",
+      "statut": "verifie",
+      "desc": "Transforme un panier en commande, pilote son cycle de vie (créée, payée, expédiée, annulée) et publie chaque changement d'état dans la file. Demande le paiement au service paiement.",
+      "fiche": {
+        "Technologie": "Kotlin, Spring Boot 3.3",
+        "Hébergement": "Kubernetes managé, namespace boutique",
+        "Base": "schéma « commande » de la base partagée",
+        "Événements": "CommandeCréée, CommandePayée, CommandeExpédiée"
+      },
+      "forme": "service",
+      "couche": "services",
+      "dans": "zone-prive",
+      "repliques": 2
+    },
+    {
+      "id": "paiement",
+      "nom": "Service paiement",
+      "categorie": "Services",
+      "statut": "propose",
+      "statut_note": "Intégration validée en recette ; la reprise sur échec d'un événement perdu n'a pas été éprouvée en production.",
+      "desc": "Crée les sessions de paiement chez le prestataire, garde la correspondance commande / paiement et traite les événements du prestataire (réussi, refusé, remboursé) reçus par la file. Les clés d'idempotence sont dans Redis.",
+      "fiche": {
+        "Technologie": "Node.js 20, NestJS",
+        "Hébergement": "Kubernetes managé, namespace boutique",
+        "Secrets": "coffre-fort du fournisseur cloud",
+        "Données de carte": "jamais stockées : le prestataire héberge la saisie"
+      },
+      "forme": "service",
+      "couche": "services",
+      "dans": "zone-prive",
+      "repliques": 2
+    },
+    {
+      "id": "notification",
+      "nom": "Service notification",
+      "categorie": "Services",
+      "statut": "hypothese",
+      "statut_note": "Dimensionnement supposé d'après le volume de commandes actuel, pas mesuré sous charge.",
+      "desc": "Envoie les e-mails transactionnels (confirmation, expédition, remboursement) en consommant les événements de la file. Un seul exemplaire pour l'instant : un retard d'e-mail est toléré.",
+      "fiche": { "Technologie": "Python 3.12, FastAPI", "Hébergement": "Kubernetes managé, namespace boutique", "Modèles": "fichiers du dépôt, traduits en 3 langues" },
+      "forme": "service",
+      "couche": "services",
+      "dans": "zone-prive",
+      "repliques": 1
+    },
+    {
+      "id": "file",
+      "nom": "File de messages",
+      "categorie": "Données",
+      "statut": "propose",
+      "statut_note": "Politique de relecture des messages rebutés à définir avec l'exploitation.",
+      "desc": "Découple les services : commande, paiement et notification publient et consomment des événements. Reçoit aussi les notifications du prestataire de paiement, déposées par le récepteur de webhooks. Messages persistés, accusés de réception, file des rebuts après 5 essais.",
+      "fiche": { "Technologie": "RabbitMQ 3.13", "Hébergement": "cluster de 3 nœuds, Kubernetes managé, namespace boutique", "Durabilité": "files durables, quorum" },
+      "forme": "file",
+      "couche": "donnees",
+      "dans": "zone-prive",
+      "repliques": 3
+    },
+    {
+      "id": "postgres",
+      "nom": "PostgreSQL",
+      "categorie": "Données",
+      "statut": "decision",
+      "statut_note": "Mode d'hébergement (managé ou auto-hébergé) non tranché : voir la décision ouverte.",
+      "desc": "Base relationnelle de la boutique : produits, prix, stocks (schéma catalogue) et commandes (schéma commande). Une seule instance, avec une réplique de secours.",
+      "fiche": {
+        "Technologie": "PostgreSQL 16.3",
+        "Hébergement actuel": "machines virtuelles du compte (auto-hébergé), à confirmer",
+        "Taille": "≈ 180 Go, croissance de 4 Go par mois",
+        "Haute disponibilité": "réplique synchrone, bascule manuelle"
+      },
+      "forme": "base",
+      "couche": "donnees",
+      "dans": "zone-prive",
+      "repliques": 2
+    },
+    {
+      "id": "redis",
+      "nom": "Redis",
+      "categorie": "Données",
+      "statut": "verifie",
+      "desc": "Cache des fiches produits, stockage des paniers et clés d'idempotence des paiements. Un seul nœud, sans réplique ni persistance : s'il tombe, les paniers en cours sont perdus et les paiements ne sont plus protégés contre les doublons.",
+      "fiche": {
+        "Technologie": "Redis 7.2",
+        "Hébergement": "un nœud, Kubernetes managé, namespace boutique",
+        "Persistance": "aucune (mémoire seule)",
+        "Mémoire": "16 Go, 62 % utilisés"
+      },
+      "forme": "cache",
+      "couche": "donnees",
+      "dans": "zone-prive",
+      "repliques": 1
+    },
+    {
+      "id": "stockage",
+      "nom": "Stockage objet (images produits)",
+      "categorie": "Données",
+      "statut": "verifie",
+      "desc": "Images des produits, publiées par le service catalogue et servies au public par le CDN. Seul le CDN a le droit de lire le seau ; il n'est pas listable publiquement.",
+      "fiche": {
+        "Technologie": "stockage objet compatible S3",
+        "Hébergement": "seau privé, accès réservé au CDN",
+        "Réplication": "trois zones de disponibilité, assurée par le fournisseur",
+        "Volume": "≈ 400 Go"
+      },
+      "forme": "stockage",
+      "couche": "donnees",
+      "dans": "zone-dmz",
+      "repliques": 3
+    },
+    {
+      "id": "psp",
+      "nom": "Prestataire de paiement",
+      "categorie": "Prestataires",
+      "statut": "verifie",
+      "desc": "Héberge la saisie de la carte et débite le client. Nous répond de façon synchrone à la création d'une session, puis notifie le résultat par webhook : le client peut fermer son navigateur avant la fin.",
+      "fiche": { "Technologie": "API REST + webhooks", "Hébergement": "externe", "Certification": "PCI DSS niveau 1" },
+      "forme": "externe",
+      "dans": "zone-prestataires"
+    },
+    {
+      "id": "email",
+      "nom": "Service d'e-mail transactionnel",
+      "categorie": "Prestataires",
+      "statut": "hypothese",
+      "statut_note": "Fournisseur retenu mais contrat pas encore signé : l'API utilisée est celle de la documentation publique.",
+      "desc": "Achemine les e-mails de la boutique et gère la délivrabilité (signature DKIM, plaintes, rebonds).",
+      "fiche": { "Technologie": "API REST", "Hébergement": "externe" },
+      "forme": "externe",
+      "dans": "zone-prestataires"
+    }
+  ],
+  "liens": [
+    {
+      "type": "https",
+      "de": "navigateur",
+      "vers": "cdn",
+      "protocole": "HTTPS, TLS 1.3",
+      "chiffre": true,
+      "auth": false,
+      "nom": "pages et images",
+      "statut": "verifie",
+      "desc": "Contenu public : aucun jeton à ce niveau, la session est portée par un cookie lu par le front."
+    },
+    {
+      "type": "https",
+      "de": "appli-mobile",
+      "vers": "passerelle",
+      "protocole": "HTTPS, TLS 1.3 + jeton OAuth 2",
+      "chiffre": true,
+      "auth": true,
+      "nom": "API mobile",
+      "statut": "verifie"
+    },
+    {
+      "type": "https",
+      "de": "cdn",
+      "vers": "front",
+      "protocole": "HTTPS, en-tête secret d'origine",
+      "chiffre": true,
+      "auth": true,
+      "nom": "pages dynamiques",
+      "statut": "verifie"
+    },
+    {
+      "type": "s3",
+      "de": "cdn",
+      "vers": "stockage",
+      "protocole": "S3 over HTTPS, identité d'accès du CDN",
+      "chiffre": true,
+      "auth": true,
+      "nom": "images produits",
+      "statut": "verifie"
+    },
+    { "type": "https", "de": "front", "vers": "passerelle", "protocole": "HTTPS + jeton de session", "chiffre": true, "auth": true, "nom": "API", "statut": "propose" },
+    { "type": "grpc", "de": "passerelle", "vers": "catalogue", "protocole": "gRPC, mTLS", "chiffre": true, "auth": true, "statut": "verifie" },
+    { "type": "grpc", "de": "passerelle", "vers": "panier", "protocole": "gRPC, mTLS", "chiffre": true, "auth": true, "statut": "verifie" },
+    { "type": "grpc", "de": "passerelle", "vers": "commande", "protocole": "gRPC, mTLS", "chiffre": true, "auth": true, "statut": "verifie" },
+    {
+      "type": "amqp",
+      "de": "recepteur-webhooks",
+      "vers": "file",
+      "protocole": "AMQP 0-9-1, TLS",
+      "chiffre": true,
+      "auth": true,
+      "nom": "dépôt des webhooks",
+      "statut": "propose",
+      "desc": "Le récepteur dépose le corps brut dans une file dédiée, sans le lire : le service paiement le vérifie et le traite."
+    },
+    {
+      "type": "webhook",
+      "de": "psp",
+      "vers": "recepteur-webhooks",
+      "protocole": "HTTPS, POST JSON",
+      "chiffre": true,
+      "nom": "résultat de paiement",
+      "statut": "hypothese",
+      "desc": "Le prestataire propose une signature HMAC ; sa vérification n'est confirmée ni côté récepteur ni côté service paiement."
+    },
+    { "type": "grpc", "de": "commande", "vers": "paiement", "protocole": "gRPC, mTLS", "chiffre": true, "auth": true, "nom": "demande de paiement", "statut": "verifie" },
+    { "type": "grpc", "de": "commande", "vers": "panier", "protocole": "gRPC, mTLS", "chiffre": true, "auth": true, "nom": "lecture du panier", "statut": "verifie" },
+    { "type": "grpc", "de": "panier", "vers": "catalogue", "protocole": "gRPC, mTLS", "chiffre": true, "auth": true, "nom": "prix et disponibilité", "statut": "verifie" },
+    { "type": "sql", "de": "catalogue", "vers": "postgres", "protocole": "PostgreSQL, TLS", "chiffre": true, "auth": true, "nom": "schéma catalogue", "statut": "verifie" },
+    { "type": "sql", "de": "commande", "vers": "postgres", "protocole": "PostgreSQL, TLS", "chiffre": true, "auth": true, "nom": "schéma commande", "statut": "verifie" },
+    { "type": "redis", "de": "catalogue", "vers": "redis", "protocole": "RESP3, TLS", "chiffre": true, "auth": true, "nom": "cache des fiches", "statut": "verifie" },
+    { "type": "redis", "de": "panier", "vers": "redis", "protocole": "RESP3, TLS", "chiffre": true, "auth": true, "nom": "paniers", "statut": "verifie" },
+    { "type": "redis", "de": "paiement", "vers": "redis", "protocole": "RESP3, TLS", "chiffre": true, "auth": true, "nom": "clés d'idempotence", "statut": "propose" },
+    { "type": "s3", "de": "catalogue", "vers": "stockage", "protocole": "S3 over HTTPS", "chiffre": true, "auth": true, "nom": "dépôt des images", "statut": "verifie" },
+    {
+      "type": "amqp",
+      "de": "commande",
+      "vers": "file",
+      "protocole": "AMQP 0-9-1, TLS",
+      "chiffre": true,
+      "auth": true,
+      "nom": "événements de commande",
+      "statut": "verifie",
+      "desc": "Publie les changements d'état et consomme les confirmations de paiement."
+    },
+    {
+      "type": "amqp",
+      "de": "paiement",
+      "vers": "file",
+      "protocole": "AMQP 0-9-1, TLS",
+      "chiffre": true,
+      "auth": true,
+      "nom": "événements de paiement",
+      "statut": "propose",
+      "desc": "Consomme les webhooks déposés et publie les résultats de paiement."
+    },
+    {
+      "type": "amqp",
+      "de": "notification",
+      "vers": "file",
+      "protocole": "AMQP 0-9-1, TLS",
+      "chiffre": true,
+      "auth": true,
+      "nom": "événements à notifier",
+      "statut": "verifie"
+    },
+    {
+      "type": "https",
+      "de": "paiement",
+      "vers": "psp",
+      "protocole": "HTTPS + clé secrète de l'API",
+      "chiffre": true,
+      "auth": true,
+      "nom": "création de session de paiement",
+      "statut": "verifie"
+    },
+    {
+      "type": "https",
+      "de": "notification",
+      "vers": "email",
+      "protocole": "HTTPS + clé d'API",
+      "chiffre": true,
+      "auth": true,
+      "nom": "envoi des e-mails",
+      "statut": "hypothese"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "hebergement-postgres",
+      "titre": "PostgreSQL : managé ou auto-hébergé",
+      "pieces": ["postgres"],
+      "recommandation": "Service managé : sauvegardes continues avec restauration à la seconde, bascule automatique sur la réplique, correctifs de sécurité appliqués sans intervention. L'auto-hébergement ne se justifie que si une contrainte de coût ou de localisation l'impose, et il exige alors une astreinte sur la base. Surcoût à chiffrer avec un devis du fournisseur."
+    },
+    {
+      "id": "base-partagee",
+      "titre": "Une base pour commande et catalogue, ou deux",
+      "pieces": ["postgres", "commande", "catalogue"],
+      "recommandation": "Séparer les accès tout de suite (un rôle et un schéma par service, droits croisés interdits), et ne scinder en deux instances que si la charge de lecture du catalogue pèse sur les commandes. Tant que les deux services partagent une instance, une lenteur ou une panne de l'un se propage à l'autre : à surveiller par des alertes par schéma."
+    }
+  ],
+  "verifications_declarees": [
+    {
+      "categorie": "Exploitation",
+      "niveau": "ok",
+      "titre": "Sauvegardes quotidiennes de la base",
+      "detail": "Sauvegarde complète chaque nuit à 03:00 UTC, conservée 14 jours, avec archivage continu du journal des écritures. Aucun test de restauration daté dans la documentation.",
+      "pieces": ["postgres"],
+      "source": "documentation d'exploitation"
+    }
+  ],
+  "regles": { "couches_strictes": false },
+  "sources": [
+    "Documentation d'exploitation (version du mois dernier)",
+    "Schéma d'architecture interne, v3",
+    "Inventaire des services et de leurs versions",
+    "Documentation publique des API du prestataire de paiement et du service d'e-mail"
+  ]
+}
