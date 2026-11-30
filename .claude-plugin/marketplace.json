@@ -1,0 +1,11 @@
+{
+  "name": "vue-eclatee",
+  "owner": { "name": "loic-lg", "url": "https://github.com/loic-lg" },
+  "plugins": [
+    {
+      "name": "vue-eclatee",
+      "source": "./",
+      "description": "Vue 3D interactive, assemblée ou éclatée, de n'importe quel système, avec liaisons port à port et vérifications automatiques."
+    }
+  ]
+}
