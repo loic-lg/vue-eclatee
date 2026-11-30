@@ -62,7 +62,7 @@ def _est_nombre(x):
 
 
 def _r(x):
-    return round(float(x), 3)
+    return round(float(x), 3) + 0.0  # + 0.0 : pas de « -0.0 » dans le JSON
 
 
 def _rv(v):
@@ -315,6 +315,12 @@ def _valider_pieces(v, pieces, couches_ids):
         for cle in ("pos", "eclate"):
             if cle in p:
                 v.vec3("%s.%s" % (ch, cle), p[cle])
+        if "rot" in p and v.vec3(ch + ".rot", p["rot"]):
+            if any(abs(a / 90.0 - round(a / 90.0)) > 1e-6 for a in p["rot"]):
+                v.err(ch + ".rot", "angles en multiples de 90° attendus (reçu %s)"
+                      % ", ".join(_fmt(a) for a in p["rot"]))
+            if "contenant" in p:
+                v.err(ch + ".rot", "un contenant ne se tourne pas : donne directement son `interieur` orienté")
         if "couche" in p and p["couche"] is not None:
             if p["couche"] not in couches_ids:
                 v.err(ch + ".couche", "couche inconnue « %s »" % (p["couche"],))
@@ -648,6 +654,44 @@ def _normaliser_contenant(c, couleur_defaut):
             "ajustable": taille is None}, couleur_defaut
 
 
+def _matrice_rotation(rot):
+    """Matrice entière 3 × 3 de `rot` = [rx, ry, rz] en degrés (multiples de 90).
+
+    Rotation autour des axes du repère passant par l'origine de la pièce, dans l'ordre
+    x puis y puis z, sens direct (règle de la main droite, comme Three.js).
+    """
+    def cs(a):
+        q = int(round(a / 90.0)) % 4
+        return (1, 0, -1, 0)[q], (0, 1, 0, -1)[q]
+
+    cx, sx = cs(rot[0])
+    cy, sy = cs(rot[1])
+    cz, sz = cs(rot[2])
+    rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]
+    ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]
+    rz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+
+    def mul(a, b):
+        return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+    return mul(rz, mul(ry, rx))
+
+
+def _tourner(r, v):
+    return [sum(r[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+
+def _tourner_forme(r, f):
+    """Applique la rotation à une forme normalisée : position, taille d'une boîte, axe d'un cylindre."""
+    f["pos"] = _rv(_tourner(r, f["pos"]))
+    if f["type"] == "boite":
+        f["taille"] = _rv([sum(abs(r[i][k]) * f["taille"][k] for k in range(3)) for i in range(3)])
+    else:
+        unite = [0, 0, 0]
+        unite[AXES.index(f["axe"])] = 1
+        f["axe"] = AXES[[abs(a) for a in _tourner(r, unite)].index(1)]
+
+
 def _normaliser_piece(p, unite):
     """Géométrie et valeurs par défaut d'une pièce ; `pos`/`eclate` restent None si absents."""
     preset = p.get("forme")
@@ -681,11 +725,21 @@ def _normaliser_piece(p, unite):
         if q.get("requis"):
             n["requis"] = True
         ports.append(n)
+    # La rotation est appliquée ici, une fois pour toutes : le moteur et les vérifications
+    # reçoivent des formes et des ports déjà orientés, et les boîtes englobantes restent exactes.
+    rot = _rv(p["rot"]) if "rot" in p else [0, 0, 0]
+    if any(rot):
+        r = _matrice_rotation(rot)
+        for f in formes:
+            _tourner_forme(r, f)
+        for q in ports:
+            if q["pos"] is not None:
+                q["pos"] = _rv(_tourner(r, q["pos"]))
     return {
         "id": p["id"], "nom": p["nom"], "categorie": p.get("categorie", "Pièces"),
         "statut": p["statut"], "statut_note": p.get("statut_note", ""), "desc": p.get("desc", ""),
         "fiche": dict(p.get("fiche", {})), "pos": _rv(p["pos"]) if "pos" in p else None,
-        "eclate": _rv(p["eclate"]) if "eclate" in p else None, "couleur": couleur,
+        "eclate": _rv(p["eclate"]) if "eclate" in p else None, "rot": rot, "couleur": couleur,
         "formes": formes, "ports": ports, "couche": p.get("couche"), "dans": p.get("dans"),
         "habillage": bool(p.get("habillage", False)), "traverse": p.get("traverse") or None,
         "contenant": contenant, "repliques": p.get("repliques", 1), "forme": preset,

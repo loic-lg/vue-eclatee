@@ -68,9 +68,9 @@ endroit.
   (`eclate`) qui sépare les pièces dans un ordre de montage lisible. Décompose chaque pièce en
   quelques boîtes et cylindres : reconnaissable, pas de la CAO. Un élément qui longe deux
   parois fait deux formes, sinon les collisions sont fausses.
-  - **Pas de rotation** : décris chaque pièce déjà orientée, formes et ports compris. Une pièce
-    retournée sous un couvercle a ses `y` et ses `z` inversés ; une pièce tournée d'un quart de
-    tour échange ses `x` et ses `z`.
+  - **Orientation** : décris chaque pièce à plat, comme sur sa fiche technique, puis oriente-la
+    avec `rot` (multiples de 90°) : `[180, 0, 0]` pour une carte retournée sous un couvercle,
+    `[0, 90, 0]` pour un quart de tour.
   - **Éclatement** : écarte les pièces dans l'ordre inverse du montage. Le couvercle monte le
     plus haut, puis ce qui y est fixé, puis le contenu, du dessus vers le fond. Des décalages de
     l'ordre de la hauteur du boîtier suffisent.

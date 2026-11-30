@@ -36,7 +36,7 @@ producteur.
 | Fiches techniques | dimensions hors tout, brochage, tensions d'alimentation et tensions maximales des entrées |
 | Schéma électrique, netlist (KiCad `.net`, export CSV) | les liens broche à broche, sans retranscription manuelle |
 | Modèle 3D, STL, paramètres de CAO | dimensions intérieures du boîtier, épaisseur de paroi, colonnes et entretoises (→ une pièce `habillage` qui se dessine ; une `regles.zones_interdites` seulement pour un volume sans matière) |
-| Visionneuse ou maquette déjà écrite | positions, rotations, câblage : à reprendre, en convertissant les rotations en coordonnées (il n'y a pas de rotation dans le format) et en disant dans `sources` laquelle fait foi |
+| Visionneuse ou maquette déjà écrite | positions, rotations (→ `rot`, multiples de 90°), câblage : à reprendre, en disant dans `sources` laquelle fait foi |
 | Photos, mesures de l'utilisateur | ce qui manque ; à demander quand c'est décisif |
 
 Repères utiles :

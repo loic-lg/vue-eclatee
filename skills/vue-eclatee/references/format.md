@@ -18,10 +18,12 @@ Sommaire : [Repère](#repère) · [Racine](#racine) · [types_liens](#types_lien
   ports sont **relatifs** à cette origine. Une pièce d'une seule forme centrée a donc `pos` = son
   centre.
 - Le `pos` d'un contenant `coque` est le **centre de son volume intérieur**.
-- **Aucune rotation** : il n'existe ni `rot` ni orientation de forme. Une pièce se décrit déjà
-  orientée dans le repère, formes et ports compris. Retournée (face vers le bas) : `y` et `z`
-  inversés. Tournée d'un quart de tour autour de `y` : `x` et `z` échangés, et la `taille`
-  d'une boîte aussi. Un cylindre s'oriente par son `axe`.
+- **Rotation** : `rot` = `[rx, ry, rz]` en degrés, **multiples de 90** seulement. La pièce
+  tourne autour de son origine, d'abord autour de x, puis de y, puis de z, dans le sens direct
+  (règle de la main droite : `[0, 90, 0]` envoie l'avant `+z` vers la droite `+x`). Décris les
+  formes et les ports comme sur la fiche technique, à plat, et laisse `rot` orienter le tout :
+  `[180, 0, 0]` retourne une carte face vers le bas, `[0, 90, 0]` la tourne d'un quart de tour.
+  `pos` et `eclate` restent dans le repère du monde. Un contenant ne se tourne pas.
 
 ## Racine
 
@@ -88,6 +90,7 @@ En physique, les couches servent seulement d'étages (placement, vue éclatée).
 | `fiche` | objet texte → texte | non | caractéristiques (référence, tension, version…) |
 | `pos` | `[x,y,z]` | non | origine ; absente → placement automatique |
 | `eclate` | `[dx,dy,dz]` | non | décalage en vue éclatée ; absent → calculé |
+| `rot` | `[rx,ry,rz]`, degrés, multiples de 90 | non | oriente formes et ports autour de l'origine (voir [Repère](#repère)) ; interdit sur un contenant |
 | `couche` | id de couche | non | |
 | `dans` | id d'une pièce `contenant` | non | la pièce doit tenir dedans. Sans `dans`, ou avec `habillage`, elle n'est contrôlée qu'en collision (voir `regles.md`) |
 | `forme` | préréglage | non | voir [préréglages](#préréglages-forme) |
@@ -287,8 +290,8 @@ Le modèle normalisé garantit :
   `couches` (liste, éventuellement vide), `pieces`, `liens`, `decisions`, `sources` ;
 - chaque type de lien : `nom`, `couleur`, `role`, `sens` (booléen), `style` ;
 - chaque pièce : `id`, `nom`, `categorie`, `statut`, `statut_note`, `desc`, `fiche` (objet),
-  `pos`, `eclate`, `couleur`, `formes` (liste ; vide pour un contenant), `ports` (avec `pos`
-  relatif rempli, et le port implicite `@` marqué `"implicite": true` s'il sert), `couche` (id
+  `pos`, `eclate`, `rot` (informatif : déjà appliquée), `couleur`, `formes` (liste ; vide pour
+  un contenant ; déjà tournées), `ports` (avec `pos` relatif rempli et déjà tourné, et le port implicite `@` marqué `"implicite": true` s'il sert), `couche` (id
   ou `null`), `dans` (id ou `null`), `habillage` (booléen), `traverse` (texte ou `null`), et
   `contenant` (`null`, ou normalisé : coque avec `interieur`, `paroi`, `ouvert` ; zone avec
   `taille`, `confiance`, `ajustable`) ;

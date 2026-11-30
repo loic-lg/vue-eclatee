@@ -526,5 +526,53 @@ class TestInjection(unittest.TestCase):
                 self.assertNotIn(A.JETON, f.read())
 
 
+class TestRotation(unittest.TestCase):
+    def modele(self, **kw):
+        return construire(base(domaine="physique", pieces=[piece("a", pos=[0, 0, 0], **kw)]))["modele"]["pieces"][0]
+
+    def test_quart_de_tour_autour_de_y(self):
+        p = self.modele(rot=[0, 90, 0], formes=[{"type": "boite", "taille": [10, 2, 4], "pos": [5, 0, 0]}],
+                        ports=[{"id": "q", "pos": [5, 1, 0]}])
+        self.assertEqual(p["formes"][0]["taille"], [4, 2, 10])
+        self.assertEqual(p["formes"][0]["pos"], [0, 0, -5])
+        self.assertEqual(p["ports"][0]["pos"], [0, 1, -5])
+        self.assertEqual(p["rot"], [0, 90, 0])
+
+    def test_retourne_autour_de_x(self):
+        p = self.modele(rot=[180, 0, 0], formes=[{"type": "boite", "taille": [10, 2, 4], "pos": [1, 2, 3]}],
+                        ports=[{"id": "q", "pos": [1, 2, 3]}])
+        self.assertEqual(p["formes"][0]["taille"], [10, 2, 4])
+        self.assertEqual(p["ports"][0]["pos"], [1, -2, -3])
+
+    def test_ordre_x_puis_y(self):
+        # x à 90 envoie y sur z, puis y à 90 envoie z sur x.
+        p = self.modele(rot=[90, 90, 0], ports=[{"id": "q", "pos": [0, 1, 0]}])
+        self.assertEqual(p["ports"][0]["pos"], [1, 0, 0])
+
+    def test_axe_du_cylindre(self):
+        p = self.modele(rot=[90, 0, 0], formes=[{"type": "cylindre", "rayon": 2, "hauteur": 10}])
+        self.assertEqual(p["formes"][0]["axe"], "z")
+
+    def test_sans_rotation_inchange(self):
+        p = self.modele(formes=[{"type": "boite", "taille": [10, 2, 4], "pos": [5, 0, 0]}])
+        self.assertEqual(p["formes"][0]["taille"], [10, 2, 4])
+        self.assertEqual(p["rot"], [0, 0, 0])
+
+    def test_angle_non_droit_refuse(self):
+        e = A.valider(base(pieces=[piece("a", rot=[0, 45, 0])]))
+        self.assertTrue(any("multiples de 90" in x for x in e), e)
+
+    def test_contenant_tourne_refuse(self):
+        e = A.valider(base(pieces=[piece("a", rot=[0, 90, 0], contenant={"type": "zone"})]))
+        self.assertTrue(any("contenant ne se tourne pas" in x for x in e), e)
+
+    def test_rotation_comptee_dans_la_contenance(self):
+        # 90 mm le long de z ne tient pas dans 80 ; tourné d'un quart de tour, il tient dans 100.
+        droit = coque_modele([{"type": "boite", "taille": [10, 4, 90], "pos": [0, 10, 0]}])
+        tourne = coque_modele([{"type": "boite", "taille": [10, 4, 90], "pos": [0, 10, 0]}], rot=[0, 90, 0])
+        self.assertTrue(any(t.startswith("Hors du contenant") for t in titres(droit, "fail")))
+        self.assertIn("Tout tient dans son contenant", titres(tourne, "ok"))
+
+
 if __name__ == "__main__":
     unittest.main()
