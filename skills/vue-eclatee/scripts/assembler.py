@@ -17,6 +17,7 @@ import math
 import os
 import re
 import sys
+import textwrap
 
 VERSION_FORMAT = 1
 JETON = "/*__VUE__*/null"
@@ -70,11 +71,6 @@ def _rv(v):
 
 def _fmt(x):
     return "%g" % round(float(x), 2)
-
-
-def _court(texte, n=150):
-    texte = " ".join(str(texte).split())
-    return texte if len(texte) <= n else texte[:n - 1] + "…"
 
 
 def _analyser_ref(texte):
@@ -1187,13 +1183,27 @@ def verifier_electrique(m, infos=None):
                       [k[0] for g in masses_reliees for k in g]))
     elif masses_reliees:
         res.append(_v(cat, "ok", "Masse commune"))
+    n_interdits = n_requis = 0
+    interdit_relie = requis_libre = False
     for k in sorted(ports):
         q = ports[k]
-        if q.get("interdit") and k in relies:
-            res.append(_v(cat, "fail", "Port interdit relié : %s" % etiq(k), q["interdit"], [k[0]]))
-        if q.get("requis") and k not in tous_relies and k not in internes:
-            res.append(_v(cat, "fail", "Port requis non relié : %s" % etiq(k),
-                          "Ce port doit être relié et ne l'est pas.", [k[0]]))
+        if q.get("interdit"):
+            n_interdits += 1
+            if k in relies:
+                interdit_relie = True
+                res.append(_v(cat, "fail", "Port interdit relié : %s" % etiq(k), q["interdit"], [k[0]]))
+        if q.get("requis"):
+            n_requis += 1
+            if k not in tous_relies and k not in internes:
+                requis_libre = True
+                res.append(_v(cat, "fail", "Port requis non relié : %s" % etiq(k),
+                              "Ce port doit être relié et ne l'est pas.", [k[0]]))
+    # Une ligne « ok » quand tout va bien : sans elle, rien ne dit que le contrôle a tourné.
+    if n_interdits and not interdit_relie:
+        res.append(_v(cat, "ok", "Aucun port interdit relié (%d déclaré%s)"
+                      % (n_interdits, "s" if n_interdits > 1 else "")))
+    if n_requis and not requis_libre:
+        res.append(_v(cat, "ok", "Tous les ports requis sont reliés (%d)" % n_requis))
     consommateurs = [k for k in ports if ports[k]["role"] == "alim" and tension(k) is None]
     if consommateurs and not sans_source:
         res.append(_v(cat, "ok", "Tous les consommateurs sont alimentés"))
@@ -1568,8 +1578,11 @@ def _afficher_resume(payload, chemin):
         if lignes:
             print("\n%s :" % titre)
             for v in lignes:
-                detail = " — %s" % _court(v["detail"]) if v["detail"] else ""
-                print("  %s %s%s" % (signe, v["titre"], detail))
+                # Le détail complet, replié : c'est souvent lui qui dit quoi corriger.
+                print("  %s %s" % (signe, v["titre"]))
+                if v["detail"]:
+                    print(textwrap.fill(" ".join(str(v["detail"]).split()), width=100,
+                                        initial_indent="      ", subsequent_indent="      "))
     print("\nÉcrit : %s" % chemin)
 
 

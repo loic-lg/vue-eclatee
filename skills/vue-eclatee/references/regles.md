@@ -36,6 +36,16 @@ assemblé, réduite de `regles.tolerance`.
 | Collision | deux formes de pièces différentes se recouvrent | souvent un vrai problème de place ; `regles.ignorer_collisions` seulement pour deux pièces réellement collées l'une à l'autre |
 | Zone interdite | une forme entre dans une `regles.zones_interdites` | colonnes de vis, passage d'un câble, zone de montage d'un bouton |
 
+Ce que ces contrôles ne voient pas :
+
+- **Une pièce sans `dans`, ou marquée `habillage`**, n'est pas contrôlée en contenance, seulement
+  en collision. C'est le cas d'une pièce fixée sous le couvercle qui dépasse du volume
+  intérieur : omets `dans` et déclare toi-même qu'elle loge (`verifications_declarees`).
+- **Les parois d'une coque ne sont pas des obstacles** : seul le contrôle de contenance les voit.
+  Une pièce qui traverse une paroi sans `dans` passe donc inaperçue.
+- **Une traversée déclarée (`traverse`) reste « à surveiller »** : un boîtier muni d'une antenne
+  ou d'un connecteur extérieur ne descend jamais à zéro point à surveiller, et c'est voulu.
+
 ### Architecture
 
 Elles portent sur les liens de rôle `flux`, avec `de` = celui qui initie la connexion.

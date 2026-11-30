@@ -153,6 +153,25 @@ class TestElectrique(unittest.TestCase):
     def test_port_interdit_libre(self):
         m = elec([{"id": "io", "interdit": "raison"}, {"id": "v", "role": "alim", "tension": 3}], [{"id": "x"}])
         self.assertEqual(titres(m, "fail"), [])
+        self.assertIn("Aucun port interdit relié (1 déclaré)", titres(m, "ok"))
+
+    def test_ports_requis_tous_relies(self):
+        m = elec([{"id": "v", "role": "alim", "tension": 3, "requis": True}],
+                 [{"id": "vin", "role": "alim"}], [("a:v", "b:vin")])
+        self.assertIn("Tous les ports requis sont reliés (1)", titres(m, "ok"))
+
+    def test_pas_de_ligne_ok_sans_port_declare(self):
+        m = elec([{"id": "v", "role": "alim", "tension": 3}], [{"id": "vin", "role": "alim"}], [("a:v", "b:vin")])
+        self.assertFalse(any("port" in t.lower() for t in titres(m, "ok")))
+
+    def test_resume_affiche_le_detail_complet(self):
+        long = "mot " * 80
+        payload = {"resume": {"ok": 0, "warn": 1, "fail": 0},
+                   "verifications": [{"niveau": "warn", "titre": "T", "detail": long + "FIN"}]}
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            A._afficher_resume(payload, "x.html")
+        self.assertIn("FIN", sortie.getvalue())
 
     def test_port_requis_non_relie(self):
         m = elec([{"id": "v", "role": "alim", "tension": 3, "requis": True}, {"id": "r", "requis": True}],

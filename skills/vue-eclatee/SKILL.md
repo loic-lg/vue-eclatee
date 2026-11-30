@@ -46,6 +46,10 @@ Tout ce qui peut être lu ne doit pas être inventé : code, `docker-compose`, m
 nomenclature, fiches techniques, schémas, modèles 3D, notes de l'utilisateur. Voir
 `references/lire-les-sources.md`. Note chaque source lue : elles vont dans `sources`.
 
+Si le projet a déjà une maquette, une visionneuse ou un fichier de CAO, reprends ses cotes et ses
+positions, mais dis dans `sources` laquelle des deux fait foi. Ce n'est pas une mesure : ses
+valeurs restent `propose`, ou `hypothese` si elle les marque ainsi.
+
 ### 3. Faire l'inventaire, puis demander ce qui manque
 
 Dresse la liste des pièces, des ports et des liens. Ce qui manque et qui compte (dimensions
@@ -64,6 +68,15 @@ endroit.
   (`eclate`) qui sépare les pièces dans un ordre de montage lisible. Décompose chaque pièce en
   quelques boîtes et cylindres : reconnaissable, pas de la CAO. Un élément qui longe deux
   parois fait deux formes, sinon les collisions sont fausses.
+  - **Pas de rotation** : décris chaque pièce déjà orientée, formes et ports compris. Une pièce
+    retournée sous un couvercle a ses `y` et ses `z` inversés ; une pièce tournée d'un quart de
+    tour échange ses `x` et ses `z`.
+  - **Éclatement** : écarte les pièces dans l'ordre inverse du montage. Le couvercle monte le
+    plus haut, puis ce qui y est fixé, puis le contenu, du dessus vers le fond. Des décalages de
+    l'ordre de la hauteur du boîtier suffisent.
+  - **Beaucoup de broches** (barrettes, connecteurs, plus d'une dizaine de ports) : écris un
+    petit script qui génère le JSON (une boucle par rangée, au pas de 2,54 mm), garde-le à côté
+    du modèle et note-le dans `sources`.
 - **Logiciel** : laisse le placement automatique faire ; donne les `couches` et les zones
   (`contenant` de type `zone` avec `confiance`). Vise 8 à 25 pièces. Au-delà, regroupe par
   domaine ou fais plusieurs vues.
@@ -78,6 +91,8 @@ python3 <dossier-du-skill>/scripts/assembler.py vue-3d/<nom>.json
 
 Le script écrit `vue-3d/<nom>.html` et imprime le bilan des vérifications. Une erreur de
 données (référence cassée, id dupliqué) arrête tout et dit où elle est : corrige-la et relance.
+Ajoute `--json` pour recevoir le bilan complet en JSON, toutes vérifications comprises (y
+compris les `ok`), par exemple pour le relire dans un script.
 
 ### 6. Lire les vérifications
 

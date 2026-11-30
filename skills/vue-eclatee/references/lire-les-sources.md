@@ -6,6 +6,7 @@ Le statut d'une donnée dépend de l'endroit où on l'a trouvée :
 |---|---|
 | Lue dans le code ou la configuration déployée, mesurée, testée | `verifie` |
 | Déduite (nom d'une variable d'environnement, description de l'utilisateur) | `propose` |
+| Reprise d'une maquette, d'une visionneuse ou d'une CAO existante | `propose`, ou `hypothese` si la source la marque ainsi |
 | Valeur courante du commerce, ordre de grandeur | `hypothese` |
 
 Note chaque source dans `sources`.
@@ -34,7 +35,8 @@ producteur.
 | Nomenclature | la liste des pièces, leurs références |
 | Fiches techniques | dimensions hors tout, brochage, tensions d'alimentation et tensions maximales des entrées |
 | Schéma électrique, netlist (KiCad `.net`, export CSV) | les liens broche à broche, sans retranscription manuelle |
-| Modèle 3D, STL, paramètres de CAO | dimensions intérieures du boîtier, épaisseur de paroi, colonnes et entretoises (→ `regles.zones_interdites`) |
+| Modèle 3D, STL, paramètres de CAO | dimensions intérieures du boîtier, épaisseur de paroi, colonnes et entretoises (→ une pièce `habillage` qui se dessine ; une `regles.zones_interdites` seulement pour un volume sans matière) |
+| Visionneuse ou maquette déjà écrite | positions, rotations, câblage : à reprendre, en convertissant les rotations en coordonnées (il n'y a pas de rotation dans le format) et en disant dans `sources` laquelle fait foi |
 | Photos, mesures de l'utilisateur | ce qui manque ; à demander quand c'est décisif |
 
 Repères utiles :

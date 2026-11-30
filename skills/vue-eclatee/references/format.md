@@ -18,6 +18,10 @@ Sommaire : [Repère](#repère) · [Racine](#racine) · [types_liens](#types_lien
   ports sont **relatifs** à cette origine. Une pièce d'une seule forme centrée a donc `pos` = son
   centre.
 - Le `pos` d'un contenant `coque` est le **centre de son volume intérieur**.
+- **Aucune rotation** : il n'existe ni `rot` ni orientation de forme. Une pièce se décrit déjà
+  orientée dans le repère, formes et ports compris. Retournée (face vers le bas) : `y` et `z`
+  inversés. Tournée d'un quart de tour autour de `y` : `x` et `z` échangés, et la `taille`
+  d'une boîte aussi. Un cylindre s'oriente par son `axe`.
 
 ## Racine
 
@@ -85,14 +89,14 @@ En physique, les couches servent seulement d'étages (placement, vue éclatée).
 | `pos` | `[x,y,z]` | non | origine ; absente → placement automatique |
 | `eclate` | `[dx,dy,dz]` | non | décalage en vue éclatée ; absent → calculé |
 | `couche` | id de couche | non | |
-| `dans` | id d'une pièce `contenant` | non | la pièce doit tenir dedans |
+| `dans` | id d'une pièce `contenant` | non | la pièce doit tenir dedans. Sans `dans`, ou avec `habillage`, elle n'est contrôlée qu'en collision (voir `regles.md`) |
 | `forme` | préréglage | non | voir [préréglages](#préréglages-forme) |
 | `formes` | liste | non | géométrie détaillée |
 | `taille` | `[w,h,d]` | non | raccourci : une seule boîte centrée |
 | `couleur` | hex | non | couleur par défaut des formes |
 | `ports` | liste | non | points de connexion |
 | `contenant` | objet | non | fait de la pièce un boîtier ou une zone |
-| `habillage` | booléen | non | pièce d'enveloppe (couvercle, capot) : suit l'affichage du boîtier |
+| `habillage` | booléen | non | pièce d'enveloppe (couvercle, capot, joint, colonnes moulées dans le fond) : suit l'affichage du boîtier (plein, transparent, masqué) et sort du contrôle de contenance |
 | `traverse` | texte | non | la pièce traverse volontairement la paroi de son contenant ; décrit la traversée |
 | `repliques` | entier | non | logiciel : nombre d'instances (défaut 1) |
 
@@ -107,6 +111,9 @@ Géométrie, par ordre de priorité : `contenant` (dessiné par le moteur) > `fo
 | `propose` | choix raisonné, pas encore éprouvé | affectation des broches proposée |
 | `hypothese` | valeur de remplacement, faute de mieux | dimensions « courantes du commerce » |
 | `decision` | dépend d'un choix pas encore fait | interrupteur à levier ou à bascule |
+
+Une pièce n'a qu'un statut. Quand ses aspects n'ont pas le même degré de certitude (brochage
+vérifié, cotes supposées), donne-lui **le plus faible**, et détaille le reste dans `statut_note`.
 
 ## `formes`
 
@@ -181,7 +188,7 @@ image, pour qu'elle les suive en vue éclatée. Les zones peuvent s'emboîter (`
 
 | Clé | Rôle |
 |---|---|
-| `id` | unique dans la pièce |
+| `id` | unique dans la pièce ; texte libre, contrairement aux ids de pièce (`+`, `3.3V`, `J3-18` sont valides). Dans `de` et `vers`, tout ce qui suit le premier `:` est l'id du port |
 | `nom` | libellé affiché (défaut : `id`) |
 | `pos` | relatif à la pièce ; absent → réparti sur le dessus de la pièce |
 | `role` | `signal` (défaut), `alim`, `masse` |
@@ -192,6 +199,18 @@ image, pour qu'elle les suive en vue éclatée. Les zones peuvent s'emboîter (`
 
 Un lien qui vise une pièce sans préciser de port s'accroche à un port implicite `@`, au centre du
 dessus de la pièce. C'est la règle en logiciel.
+
+**Alimentations.** Un port `alim` avec `tension` est une **source**. Sans `tension`, c'est un
+**consommateur** (entrée d'un module) ou un **passage** (borne d'interrupteur, de connecteur) :
+il doit être relié à une source, sinon il est signalé « non alimenté ».
+
+- **Interrupteur** : ses deux bornes sont des passages. Relie-les par `liaisons_internes`
+  (interrupteur supposé fermé), sinon le rail en aval paraît non alimenté.
+- **Plusieurs broches d'un même rail** (deux broches 3V3 sur une carte) : mets `tension` sur une
+  seule, et relie les autres par `liaisons_internes`. Avec `tension` sur chacune, elles
+  apparaissent comme des « sources en parallèle ».
+- **Régulateur, élévateur** : `VIN` est un consommateur (avec `tension_max`), `VOUT` une
+  source ; les masses d'entrée et de sortie se relient par `liaisons_internes`.
 
 ## `liens`
 
@@ -238,6 +257,11 @@ dessus de la pièce. C'est la règle en logiciel.
   sache le calculer. Affichées avec la mention « déclarée » et leur source.
 - `regles.tolerance` : marge (unité du modèle) retirée des boîtes avant les tests de collision,
   pour que deux pièces qui se touchent ne soient pas en collision.
+- `regles.zones_interdites` : volumes **invisibles** où rien ne doit entrer, en coordonnées du
+  repère. Pour un obstacle qu'on veut voir (colonnes de vis, entretoises), préfère une pièce
+  avec ses formes : elle se dessine et le contrôle de collision la protège déjà. Garde la zone
+  pour ce qui n'a pas de matière : passage d'un câble, débattement d'un bouton, dégagement
+  devant une antenne.
 
 ## Contrat assembleur → moteur
 
